@@ -22,6 +22,8 @@ sys.path.insert(0, os.path.join(ROOT, "tarang"))
 import engine as core   # noqa: E402
 import numpy as np       # noqa: E402
 import terrain as terr   # noqa: E402
+import cap as capmod     # noqa: E402
+from flask import Response  # noqa: E402
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
@@ -86,6 +88,24 @@ def run():
         soil_moisture=float(body.get("soil_moisture", 0.5)),
     )
     return jsonify(ENG.run(sc))
+
+
+@app.route("/api/cap", methods=["POST"])
+def cap():
+    """Return the CAP alert XML SACHET would broadcast for one settlement.
+
+    The body is a per-settlement warning (name, alert, peak, lead) plus the
+    scenario label; geography comes from the engine, not the client.
+    """
+    body = request.get_json(force=True) or {}
+    name = body.get("settlement")
+    s = next((x for x in ENG.settlements if x.name == name), None)
+    if s is None:
+        return Response("unknown settlement", status=404)
+    xml = capmod.build_cap(
+        s.name, s.lat, s.lon, s.population, body,
+        body.get("scenario_label", ""))
+    return Response(xml, mimetype="application/xml")
 
 
 if __name__ == "__main__":
