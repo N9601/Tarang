@@ -30,7 +30,7 @@ PEOPLE / SKILLS
 [ ] 18. Hydrology validator (advisor)-> check the numbers, the calibration
 
 BUILD WORK (us - no external resource needed)
-[x] 19. Live rainfall ingestion (uses #1)  BUILT (demo verified; live fetch needs your ~/.netrc)
+[x] 19. Live rainfall ingestion (uses #1)  DONE - live IMERG fetch verified on real 2013 data
 [ ] 20. 2013 hindcast + calibration (uses #3)
 [ ] 21. Map view in the UI (uses #5)
 [ ] 22. Alert delivery / CAP (uses #10)

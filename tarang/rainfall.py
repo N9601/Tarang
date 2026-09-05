@@ -43,33 +43,21 @@ URS_HOST = "urs.earthdata.nasa.gov"
 # --------------------------------------------------------------------------
 # Earthdata-authenticated session
 # --------------------------------------------------------------------------
-class EarthdataSession(requests.Session):
-    """A requests Session that keeps Basic auth across the URS redirect.
-
-    requests deliberately drops the Authorization header when a redirect points
-    at a different host, which is a security default. Earthdata's login *is* a
-    cross-host redirect, so we re-attach credentials specifically for the two
-    hosts involved and strip them everywhere else.
-    """
-
-    AUTH_HOSTS = {URS_HOST}
-
-    def rebuild_auth(self, prepared, response):
-        headers = prepared.headers
-        redirect = requests.utils.urlparse(prepared.url).hostname
-        original = requests.utils.urlparse(response.request.url).hostname
-        if "Authorization" in headers and redirect != original:
-            if not (redirect in self.AUTH_HOSTS or original in self.AUTH_HOSTS):
-                del headers["Authorization"]
-        return
-
-
 def _session():
-    """Build a session authenticated from ~/.netrc (requests reads it)."""
-    s = EarthdataSession()
+    """A session that authenticates to Earthdata from ~/.netrc.
+
+    The Earthdata login is a redirect: a request to GES DISC (no credentials in
+    .netrc for that host) bounces to urs.earthdata.nasa.gov, which DOES have an
+    entry. requests' own rebuild_auth re-reads .netrc for each redirect host and
+    attaches Basic auth there, then URS redirects back with a session cookie.
+
+    So no custom auth handling is needed - and an earlier version that overrode
+    rebuild_auth actually broke this by suppressing that per-host re-read, which
+    is why URS returned 'Access denied' despite a correct login. A plain session
+    with a cookie jar is exactly right.
+    """
+    s = requests.Session()
     s.headers.update({"User-Agent": "Tarang/0.1 (SIH26192)"})
-    # requests picks up ~/.netrc automatically for the request host; the
-    # redirect handler above carries it to URS.
     return s
 
 
@@ -102,9 +90,9 @@ def _granule_url(t: dt.datetime):
     doy = t.timetuple().tm_yday
     start = t.replace(second=0, microsecond=0)
     end = start + dt.timedelta(minutes=29, seconds=59)
-    sod = start.hour * 3600 + start.minute * 60           # start second-of-day
+    mod = start.hour * 60 + start.minute                  # start MINUTE-of-day
     fn = (f"3B-HHR.MS.MRG.3IMERG.{start:%Y%m%d}-"
-          f"S{start:%H%M%S}-E{end:%H%M%S}.{sod:04d}.V07B.HDF5")
+          f"S{start:%H%M%S}-E{end:%H%M%S}.{mod:04d}.V07B.HDF5")
     return f"{IMERG_ROOT}/{t:%Y}/{doy:03d}/{fn}"
 
 
