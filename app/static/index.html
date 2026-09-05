@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tarang</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#262b36; --ink:#e7ebf2; --dim:#8b93a3;
+    --red:#e5484d; --orange:#f5a524; --yellow:#e9d54a; --green:#30a46c; --accent:#4a90d9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+  header{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;
+         align-items:baseline;gap:14px}
+  header h1{margin:0;font-size:20px;letter-spacing:.5px}
+  header .sub{color:var(--dim);font-size:13px}
+  .wrap{display:grid;grid-template-columns:300px 1fr;gap:0;min-height:calc(100vh - 57px)}
+  .controls{padding:20px;border-right:1px solid var(--line);background:var(--panel)}
+  .controls h2{font-size:12px;text-transform:uppercase;letter-spacing:1px;
+               color:var(--dim);margin:0 0 14px}
+  label{display:block;margin:14px 0 6px;font-size:13px;color:var(--dim)}
+  input[type=range]{width:100%}
+  select,button{width:100%;padding:8px 10px;background:#0e1218;color:var(--ink);
+    border:1px solid var(--line);border-radius:7px;font:inherit}
+  .val{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  button{margin-top:20px;background:var(--accent);border:none;font-weight:600;
+    cursor:pointer;padding:11px}
+  button:hover{filter:brightness(1.08)}
+  button:disabled{opacity:.5;cursor:default}
+  main{padding:20px 24px}
+  .banner{padding:12px 16px;border-radius:9px;margin-bottom:18px;font-weight:600;
+    display:flex;justify-content:space-between;align-items:center}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-left-width:4px;
+    border-radius:10px;padding:13px 15px;cursor:pointer;transition:transform .05s}
+  .card:hover{transform:translateY(-2px)}
+  .card.sel{outline:2px solid var(--accent)}
+  .card .name{font-weight:600;font-size:15px}
+  .card .band{float:right;font-size:11px;font-weight:700;letter-spacing:.5px;
+    padding:2px 8px;border-radius:20px;color:#0b0d10}
+  .card .row{display:flex;justify-content:space-between;color:var(--dim);
+    font-size:12.5px;margin-top:5px;font-variant-numeric:tabular-nums}
+  .card .row b{color:var(--ink);font-weight:600}
+  .RED{--c:var(--red)} .ORANGE{--c:var(--orange)}
+  .YELLOW{--c:var(--yellow)} .GREEN{--c:var(--green)}
+  .card{border-left-color:var(--c)}
+  .band{background:var(--c)}
+  .banner{background:color-mix(in srgb,var(--c) 22%,var(--panel));
+    border:1px solid var(--c)}
+  .chart{margin-top:22px;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:16px}
+  .chart h3{margin:0 0 4px;font-size:14px}
+  .chart .cap{color:var(--dim);font-size:12.5px;margin-bottom:10px}
+  canvas{width:100%;height:220px;display:block}
+  .muted{color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>TARANG</h1>
+  <span class="sub">Flash-flood early warning &middot; Mandakini valley &middot; SIH26192</span>
+</header>
+
+<div class="wrap">
+  <aside class="controls">
+    <h2>Storm scenario</h2>
+
+    <label>Rain at centre <span class="val" id="rainv">110 mm</span></label>
+    <input type="range" id="rain" min="20" max="250" value="110" step="10">
+
+    <label>Over <span class="val" id="durv">60 min</span></label>
+    <input type="range" id="dur" min="20" max="180" value="60" step="10">
+
+    <label>Storm centred on</label>
+    <select id="centre"></select>
+
+    <label>Soil already wet <span class="val" id="soilv">60%</span></label>
+    <input type="range" id="soil" min="0" max="100" value="60" step="5">
+
+    <button id="run">Run forecast</button>
+    <p class="muted" id="status" style="margin-top:16px;font-size:12.5px"></p>
+  </aside>
+
+  <main>
+    <div class="banner GREEN" id="banner">
+      <span id="bannertext">Set a storm and run the forecast.</span>
+      <span id="bannerband"></span>
+    </div>
+    <div class="cards" id="cards"></div>
+
+    <div class="chart">
+      <h3 id="chartTitle">Hydrograph</h3>
+      <div class="cap" id="chartCap">Select a settlement to see its discharge over time.</div>
+      <canvas id="chart" width="900" height="220"></canvas>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let LAST = null, SEL = null;
+
+function bind(slider, out, fmt){ const f=()=>out.textContent=fmt(slider.value);
+  slider.addEventListener('input', f); f(); }
+bind($('rain'), $('rainv'), v=>v+' mm');
+bind($('dur'),  $('durv'),  v=>v+' min');
+bind($('soil'), $('soilv'), v=>v+'%');
+
+async function loadSettlements(){
+  const r = await fetch('/api/settlements'); const d = await r.json();
+  const sel = $('centre');
+  sel.innerHTML = '<option value="">valley head (default)</option>' +
+    d.settlements.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+}
+
+function bandColor(b){return {RED:'#e5484d',ORANGE:'#f5a524',YELLOW:'#e9d54a',GREEN:'#30a46c'}[b]||'#30a46c';}
+
+async function run(){
+  $('run').disabled = true; $('status').textContent = 'Routing the valley...';
+  const body = {
+    total_mm: +$('rain').value, duration_min: +$('dur').value,
+    centre: $('centre').value, soil_moisture: $('soil').value/100,
+  };
+  const t0 = performance.now();
+  const r = await fetch('/api/run', {method:'POST',headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body)});
+  LAST = await r.json();
+  $('status').textContent = `Done in ${Math.round(performance.now()-t0)} ms. ${LAST.scenario.label}`;
+  $('run').disabled = false;
+  render();
+}
+
+function render(){
+  const worst = LAST.worst;
+  const b = $('banner'); b.className = 'banner ' + worst;
+  const nRed = LAST.settlements.filter(s=>s.alert==='RED').length;
+  $('bannertext').textContent = worst==='GREEN'
+    ? 'No significant flooding across the valley.'
+    : `${worst} alert. ${nRed} settlement${nRed!==1?'s':''} at severe risk.`;
+  $('bannerband').textContent = LAST.scenario.label;
+
+  $('cards').innerHTML = LAST.settlements.map((s,i)=>`
+    <div class="card ${s.alert}" data-i="${i}">
+      <span class="band">${s.alert}</span>
+      <div class="name">${s.settlement}</div>
+      <div class="row"><span>Peak discharge</span><b>${s.peak_discharge_m3s} m&sup3;/s</b></div>
+      <div class="row"><span>Lead time</span><b>${s.lead_time_min} min</b></div>
+      <div class="row"><span>Catchment</span><b>${s.catchment_km2} km&sup2;</b></div>
+      <div class="row"><span>Unstable slope</span><b>${s.landslide_unstable_slope_pct}%</b></div>
+    </div>`).join('');
+  document.querySelectorAll('.card').forEach(c=>
+    c.addEventListener('click',()=>selectCard(+c.dataset.i)));
+  selectCard(SEL!=null && SEL<LAST.settlements.length ? SEL : 0);
+}
+
+function selectCard(i){
+  SEL = i;
+  document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel', j===i));
+  drawChart(LAST.settlements[i]);
+}
+
+function drawChart(s){
+  $('chartTitle').textContent = `${s.settlement} — discharge hydrograph`;
+  $('chartCap').innerHTML = `Peak <b>${s.peak_discharge_m3s} m&sup3;/s</b> at `+
+    `${s.time_to_peak_min} min &middot; ${s.lead_time_min} min of warning &middot; `+
+    `${s.message}`;
+  const cv = $('chart'), ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height, pad = 34;
+  ctx.clearRect(0,0,W,H);
+  const q = s.hydrograph, dt = s.dt_min;
+  const n = q.length, qmax = Math.max(...q, 1);
+  const x = i => pad + i/(n-1)*(W-2*pad);
+  const y = v => H-pad - v/qmax*(H-2*pad);
+  // axes
+  ctx.strokeStyle='#333a47'; ctx.lineWidth=1; ctx.beginPath();
+  ctx.moveTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad);
+  ctx.stroke();
+  ctx.fillStyle='#8b93a3'; ctx.font='11px system-ui';
+  ctx.fillText(qmax.toFixed(0)+' m³/s', 4, pad+4);
+  ctx.fillText('0', pad-12, H-pad+4);
+  ctx.fillText((n*dt/60).toFixed(0)+' h', W-pad-14, H-pad+16);
+  ctx.fillText('time', W/2-12, H-pad+16);
+  // area + line
+  const col = bandColor(s.alert);
+  ctx.beginPath(); ctx.moveTo(x(0),y(q[0]));
+  for(let i=1;i<n;i++) ctx.lineTo(x(i),y(q[i]));
+  ctx.lineTo(x(n-1),H-pad); ctx.lineTo(x(0),H-pad); ctx.closePath();
+  ctx.fillStyle = col+'22'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x(0),y(q[0]));
+  for(let i=1;i<n;i++) ctx.lineTo(x(i),y(q[i]));
+  ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
+  // peak marker
+  const pi = q.indexOf(qmax);
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x(pi),y(qmax),3.5,0,7); ctx.fill();
+}
+
+$('run').addEventListener('click', run);
+loadSettlements();
+</script>
+</body>
+</html>
