@@ -3,35 +3,40 @@ TARANG - THINGS WE STILL NEED
 Tick [x] as we collect each one. Ordered easiest/free first.
 (Full detail lives in docs/RESOURCES.md)
 
-FREE - DO THESE FIRST
+STRATEGY: the whole prototype + SIH demo runs on FREE data only. No government
+data-sharing is needed to build or demo it. The gov items below are DEPLOYMENT
+phase - real talking points for the pitch, not build blockers - and each has a
+free stand-in we use now.
+
+FREE - THE ONLY THINGS WE ACTUALLY NEED
 [x] 1. NASA Earthdata account        -> live satellite rainfall (GPM IMERG)  DONE
-[ ] 2. ISRO Bhuvan/Bhoonidhi login   -> DEM + land cover for more catchments
+[x] 2. ISRO Bhuvan/Bhoonidhi login   -> DONE (n9601). LULC + village geocoding via Bhuvan API
 [x] 3. 2013 Kedarnath rain + damage  -> DONE, see docs/hindcast_2013.md (325mm gauge, GLOF 0.61M m3, 06:45 breach)
-[ ] 4. Full settlement list          -> names, lat/lon, population (Census/LGD)
-[ ] 5. Offline map tiles             -> for the map view in the UI
+[ ] 4. Full settlement list          -> names, lat/lon, population (I compile from open Census/LGD + Bhuvan)
+[ ] 5. Offline map tiles             -> for the map view in the UI (I handle in code)
 
-NEEDS A REQUEST / PARTNERSHIP
-[ ] 6. IMD rainfall (observed)       -> real-time rain, via SDMA
-[ ] 7. IMD rainfall forecast         -> forward lead time
-[ ] 8. CWC stream-gauge data         -> calibration ground truth
-[ ] 9. GSI landslide inventory       -> landslide layer
-[ ] 10. NDMA SACHET access           -> sending alerts to phones
-[ ] 11. Uttarakhand SDMA contact     -> pilot area + brokering the above
-[ ] 12. ICIMOD/NRSC glacial lakes    -> GLOF trigger (Trishuli-type)
+DEPLOYMENT PHASE - NOT NEEDED FOR THE PROTOTYPE (each has a free stand-in)
+[-] 6. IMD rainfall (observed)       -> STAND-IN: GPM IMERG (already have, #1)
+[-] 7. IMD rainfall forecast         -> STAND-IN: run on observed rain; forecast is a live-ops upgrade
+[-] 8. CWC stream-gauge data         -> STAND-IN: validate against published 2013 discharge figures (#3)
+[-] 9. GSI landslide inventory       -> STAND-IN: our own factor-of-safety physics stands alone
+[-] 10. NDMA SACHET access           -> STAND-IN: we GENERATE the CAP alert message + show it in the UI ("what would be sent")
+[-] 11. Uttarakhand SDMA contact     -> DEPLOYMENT ONLY: needed to actually deploy, not to demo
+[-] 12. ICIMOD/NRSC glacial lakes    -> OPTIONAL: open lake data exists if we want the GLOF trigger; not essential
 
-COSTS MONEY (small)
-[ ] 13. Sensor tier hardware         -> LoRa stage + soil probes, solar, gateway
-[ ] 14. Hosting box                  -> cloud VM or edge box for the district
+DEPLOYMENT PHASE - HARDWARE / PEOPLE (pitch as future work, not built for demo)
+[-] 13. Sensor tier hardware         -> costed BOM exists; describe it, don't build it for SIH
+[-] 14. Hosting box                  -> laptop/localhost is fine for the demo
+[-] 15. Embedded/IoT person          -> only for the physical sensor build
+[-] 16. Frontend/GIS person          -> nice-to-have; we build the minimal UI ourselves
+[-] 17. Backend/devops person        -> nice-to-have; localhost demo needs none
+[-] 18. Hydrology validator (advisor)-> nice-to-have; cite published methods instead
 
-PEOPLE / SKILLS
-[ ] 15. Embedded/IoT person          -> the sensors
-[ ] 16. Frontend/GIS person          -> map view, mobile field app
-[ ] 17. Backend/devops person        -> live feeds + delivery
-[ ] 18. Hydrology validator (advisor)-> check the numbers, the calibration
-
-BUILD WORK (us - no external resource needed)
+BUILD WORK (us - no external resource needed) - THIS IS THE REAL TO-DO LIST
 [x] 19. Live rainfall ingestion (uses #1)  DONE - live IMERG fetch verified on real 2013 data
-[ ] 20. 2013 hindcast + calibration (uses #3)
+[ ] 20. 2013 hindcast + calibration (uses #3)  <- NEXT, our best proof
 [ ] 21. Map view in the UI (uses #5)
-[ ] 22. Alert delivery / CAP (uses #10)
-[ ] 23. GLOF source-term trigger path
+[ ] 22. Alert message (CAP) generated + shown in UI (no SACHET needed to demo)
+[ ] 23. GLOF source-term trigger path (reproduces the 06:45 lake burst)
+
+Legend: [x] done  [ ] to do  [-] deferred to deployment / not needed for demo
