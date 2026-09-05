@@ -4,7 +4,7 @@ Tick [x] as we collect each one. Ordered easiest/free first.
 (Full detail lives in docs/RESOURCES.md)
 
 FREE - DO THESE FIRST
-[ ] 1. NASA Earthdata account        -> live satellite rainfall (GPM IMERG)
+[x] 1. NASA Earthdata account        -> live satellite rainfall (GPM IMERG)  DONE
 [ ] 2. ISRO Bhuvan/Bhoonidhi login   -> DEM + land cover for more catchments
 [ ] 3. 2013 Kedarnath rain + damage  -> the hindcast (our best proof)
 [ ] 4. Full settlement list          -> names, lat/lon, population (Census/LGD)
@@ -30,7 +30,7 @@ PEOPLE / SKILLS
 [ ] 18. Hydrology validator (advisor)-> check the numbers, the calibration
 
 BUILD WORK (us - no external resource needed)
-[ ] 19. Live rainfall ingestion (uses #1)
+[x] 19. Live rainfall ingestion (uses #1)  BUILT (demo verified; live fetch needs your ~/.netrc)
 [ ] 20. 2013 hindcast + calibration (uses #3)
 [ ] 21. Map view in the UI (uses #5)
 [ ] 22. Alert delivery / CAP (uses #10)

@@ -40,6 +40,35 @@ python app/server.py       # then open http://127.0.0.1:8081
 The terrain products are cached (`data/terrain_cache.npz`), so startup is quick
 and each forecast is sub-second.
 
+## Live rainfall (GPM IMERG)
+
+Tarang can run on real NASA GPM IMERG satellite rainfall instead of a synthetic
+storm. It needs a free [Earthdata](https://urs.earthdata.nasa.gov) login with
+the **NASA GESDISC DATA ARCHIVE** application authorized.
+
+Put your credentials in `~/.netrc` (never committed):
+
+```
+machine urs.earthdata.nasa.gov login YOUR_USERNAME password YOUR_PASSWORD
+```
+```bash
+chmod 600 ~/.netrc
+```
+
+Then:
+
+```bash
+cd tarang
+# no login needed - synthetic storm through the real ingestion path:
+python rainfall.py --demo
+
+# real satellite rainfall for a date/time window (UTC):
+python rainfall.py --start 2013-06-16T12:00 --end 2013-06-17T00:00
+```
+
+Only `requests` and `numpy` are used; IMERG is fetched over GES DISC OPeNDAP as
+an ASCII subset, so there is no `earthaccess`/`h5py`/HDF5 stack to install.
+
 ## What works today
 
 - The full pipeline runs on a real 1280x1280 DEM of the Mandakini valley.
