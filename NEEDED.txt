@@ -35,7 +35,7 @@ DEPLOYMENT PHASE - HARDWARE / PEOPLE (pitch as future work, not built for demo)
 BUILD WORK (us - no external resource needed) - THIS IS THE REAL TO-DO LIST
 [x] 19. Live rainfall ingestion (uses #1)  DONE - live IMERG fetch verified on real 2013 data
 [x] 20. 2013 hindcast + calibration  DONE - raw IMERG GREEN vs gauge-anchored RED @160min lead
-[ ] 21. Map view in the UI (uses #5)
+[x] 21. Map view in the UI  DONE - hillshade + band-coloured markers + wave animation
 [ ] 22. Alert message (CAP) generated + shown in UI (no SACHET needed to demo)
 [x] 23. GLOF source-term trigger  DONE - Chorabari burst routed; downstream 20min-3.7h lead
 

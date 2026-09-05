@@ -49,6 +49,21 @@
   .band{background:var(--c)}
   .banner{background:color-mix(in srgb,var(--c) 22%,var(--panel));
     border:1px solid var(--c)}
+  .mapwrap{position:relative;margin-bottom:18px;border:1px solid var(--line);
+    border-radius:10px;overflow:hidden;background:#0b0d10;line-height:0}
+  .mapwrap img{display:block;width:100%;height:auto}
+  #markers{position:absolute;inset:0}
+  .marker{position:absolute;width:15px;height:15px;border-radius:50%;
+    transform:translate(-50%,-50%);border:2px solid #000a;cursor:pointer;
+    background:var(--dim);box-shadow:0 0 0 2px #ffffff30;transition:background .2s,box-shadow .2s;z-index:2}
+  .marker.on{box-shadow:0 0 0 3px #fff6, 0 0 14px 3px var(--c)}
+  .marker.sel{outline:3px solid #fff;outline-offset:2px}
+  .marker .lbl{position:absolute;left:18px;top:50%;transform:translateY(-50%);
+    white-space:nowrap;font-size:11px;line-height:1.3;background:#000b;color:#fff;
+    padding:2px 6px;border-radius:4px;pointer-events:none}
+  .marker .lbl b{color:var(--c)}
+  .maptools{position:absolute;top:10px;right:10px;z-index:5}
+  .maptools button{width:auto;margin:0;padding:7px 13px;font-size:13px}
   .chart{margin-top:22px;background:var(--panel);border:1px solid var(--line);
     border-radius:10px;padding:16px}
   .chart h3{margin:0 0 4px;font-size:14px}
@@ -88,6 +103,13 @@
       <span id="bannertext">Set a storm and run the forecast.</span>
       <span id="bannerband"></span>
     </div>
+
+    <div class="mapwrap" id="mapwrap">
+      <img id="mapimg" src="terrain.png" alt="Mandakini valley terrain">
+      <div class="maptools"><button id="play" disabled>&#9654; Play wave</button></div>
+      <div id="markers"></div>
+    </div>
+
     <div class="cards" id="cards"></div>
 
     <div class="chart">
@@ -100,7 +122,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-let LAST = null, SEL = null;
+let LAST = null, SEL = null, DOMAIN = null, POS = {}, IDX = {};
 
 function bind(slider, out, fmt){ const f=()=>out.textContent=fmt(slider.value);
   slider.addEventListener('input', f); f(); }
@@ -110,12 +132,50 @@ bind($('soil'), $('soilv'), v=>v+'%');
 
 async function loadSettlements(){
   const r = await fetch('/api/settlements'); const d = await r.json();
+  DOMAIN = d.domain;
   const sel = $('centre');
   sel.innerHTML = '<option value="">valley head (default)</option>' +
     d.settlements.map(s=>`<option value="${s.name}">${s.name}</option>`).join('');
+  placeMarkers(d.settlements);
 }
 
 function bandColor(b){return {RED:'#e5484d',ORANGE:'#f5a524',YELLOW:'#e9d54a',GREEN:'#30a46c'}[b]||'#30a46c';}
+
+// lat/lon -> percentage position on the terrain image, from the DEM bounding box
+function pct(lat, lon){
+  const m = DOMAIN;
+  return {
+    x: (lon - m.lon_left) / (m.lon_right - m.lon_left) * 100,
+    y: (m.lat_top - lat) / (m.lat_top - m.lat_bottom) * 100,
+  };
+}
+
+function placeMarkers(list){
+  const box = $('markers'); box.innerHTML = '';
+  list.forEach(s=>{
+    const p = pct(s.lat, s.lon);
+    POS[s.name] = p;
+    const el = document.createElement('div');
+    el.className = 'marker'; el.dataset.name = s.name;
+    el.style.left = p.x + '%'; el.style.top = p.y + '%';
+    el.innerHTML = `<span class="lbl">${s.name}</span>`;
+    el.addEventListener('click', ()=>{ if(IDX[s.name]!=null) selectCard(IDX[s.name]); });
+    box.appendChild(el);
+  });
+}
+
+function paintMarkers(){
+  document.querySelectorAll('.marker').forEach(el=>{
+    const w = LAST && LAST.settlements.find(x=>x.settlement===el.dataset.name);
+    if(!w){ return; }
+    const c = bandColor(w.alert);
+    el.style.setProperty('--c', c);
+    el.style.background = c;
+    el.classList.add('on');
+    el.querySelector('.lbl').innerHTML =
+      `${w.settlement} &middot; <b>${w.alert}</b> &middot; ${w.lead_time_min}m`;
+  });
+}
 
 async function run(){
   $('run').disabled = true; $('status').textContent = 'Routing the valley...';
@@ -152,12 +212,44 @@ function render(){
     </div>`).join('');
   document.querySelectorAll('.card').forEach(c=>
     c.addEventListener('click',()=>selectCard(+c.dataset.i)));
+
+  IDX = {}; LAST.settlements.forEach((s,i)=>{ IDX[s.settlement]=i; });
+  paintMarkers();
+  $('play').disabled = false;
+
   selectCard(SEL!=null && SEL<LAST.settlements.length ? SEL : 0);
+}
+
+// Animate the flood wave: each settlement lights up at its own lead time,
+// so you watch the wave travel down the valley.
+let playTimer = null;
+function playWave(){
+  if(!LAST) return;
+  clearTimeout(playTimer);
+  const ms = LAST.settlements
+    .filter(s=>s.peak_discharge_m3s>0)
+    .map(s=>s.lead_time_min);
+  const maxLead = Math.max(...ms, 1);
+  const DUR = 4000;                       // whole animation in 4s
+  document.querySelectorAll('.marker').forEach(el=>el.classList.remove('on'));
+  LAST.settlements.forEach(w=>{
+    const el = document.querySelector(`.marker[data-name="${CSS.escape(w.settlement)}"]`);
+    if(!el || w.peak_discharge_m3s<=0) return;
+    const delay = (w.lead_time_min / maxLead) * DUR;
+    setTimeout(()=>{
+      el.style.setProperty('--c', bandColor(w.alert));
+      el.style.background = bandColor(w.alert);
+      el.classList.add('on');
+    }, delay);
+  });
 }
 
 function selectCard(i){
   SEL = i;
   document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel', j===i));
+  const name = LAST.settlements[i].settlement;
+  document.querySelectorAll('.marker').forEach(el=>
+    el.classList.toggle('sel', el.dataset.name===name));
   drawChart(LAST.settlements[i]);
 }
 
@@ -197,6 +289,7 @@ function drawChart(s){
 }
 
 $('run').addEventListener('click', run);
+$('play').addEventListener('click', playWave);
 loadSettlements();
 </script>
 </body>

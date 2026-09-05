@@ -16,3 +16,6 @@ Thumbs.db
 _run*.sh
 _smoketest.py
 *.log
+
+# generated at server startup from the DEM
+app/static/terrain.png

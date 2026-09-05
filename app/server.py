@@ -20,12 +20,46 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tarang"))
 
 import engine as core   # noqa: E402
+import numpy as np       # noqa: E402
+import terrain as terr   # noqa: E402
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 
 print("Tarang: building the engine (terrain is cached, this is quick)...")
 ENG = core.Engine()
 print(f"Tarang: ready, {len(ENG.settlements)} settlements.")
+
+TERRAIN_PNG = os.path.join(app.static_folder, "terrain.png")
+
+
+def _render_terrain(max_px=760):
+    """Render the DEM once as a tinted hillshade PNG for the map background.
+
+    Offline by design: the map is this image plus markers the browser places by
+    lat/lon, so there is no tile server and nothing external to load.
+    """
+    from PIL import Image
+    dom = ENG.dom
+    hs = terr.hillshade(dom.dem, dom.mpp)                 # 0..1 shading
+    dem = dom.dem
+    # elevation tint: low green -> high white, modulated by hillshade
+    lo, hi = np.percentile(dem, 2), np.percentile(dem, 98)
+    t = np.clip((dem - lo) / max(hi - lo, 1e-6), 0, 1)
+    r = (90 + t * 150)
+    g = (110 + t * 120)
+    b = (90 + t * 150)
+    shade = 0.35 + 0.65 * hs
+    rgb = np.dstack([r, g, b]) * shade[..., None]
+    img = Image.fromarray(np.clip(rgb, 0, 255).astype("uint8"), "RGB")
+    h, w = dem.shape
+    scale = min(max_px / w, max_px / h)
+    img = img.resize((int(w * scale), int(h * scale)), Image.BILINEAR)
+    img.save(TERRAIN_PNG)
+    print(f"Tarang: terrain map rendered ({img.size[0]}x{img.size[1]}).")
+
+
+if not os.path.exists(TERRAIN_PNG):
+    _render_terrain()
 
 
 @app.route("/")
