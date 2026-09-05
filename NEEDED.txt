@@ -37,6 +37,6 @@ BUILD WORK (us - no external resource needed) - THIS IS THE REAL TO-DO LIST
 [x] 20. 2013 hindcast + calibration  DONE - raw IMERG GREEN vs gauge-anchored RED @160min lead
 [ ] 21. Map view in the UI (uses #5)
 [ ] 22. Alert message (CAP) generated + shown in UI (no SACHET needed to demo)
-[ ] 23. GLOF source-term trigger path (reproduces the 06:45 lake burst)
+[x] 23. GLOF source-term trigger  DONE - Chorabari burst routed; downstream 20min-3.7h lead
 
 Legend: [x] done  [ ] to do  [-] deferred to deployment / not needed for demo
