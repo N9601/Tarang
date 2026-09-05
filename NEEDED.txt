@@ -6,7 +6,7 @@ Tick [x] as we collect each one. Ordered easiest/free first.
 FREE - DO THESE FIRST
 [x] 1. NASA Earthdata account        -> live satellite rainfall (GPM IMERG)  DONE
 [ ] 2. ISRO Bhuvan/Bhoonidhi login   -> DEM + land cover for more catchments
-[ ] 3. 2013 Kedarnath rain + damage  -> the hindcast (our best proof)
+[x] 3. 2013 Kedarnath rain + damage  -> DONE, see docs/hindcast_2013.md (325mm gauge, GLOF 0.61M m3, 06:45 breach)
 [ ] 4. Full settlement list          -> names, lat/lon, population (Census/LGD)
 [ ] 5. Offline map tiles             -> for the map view in the UI
 
