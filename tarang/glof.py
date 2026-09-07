@@ -60,14 +60,16 @@ def _celerity(slope):
 
 
 def run_glof(source="Kedarnath", volume_m3=CHORABARI_VOLUME_M3,
-             peak_q=2.0 * CHORABARI_AVG_Q, dt_min=1.0, domain="mandakini"):
+             peak_q=2.0 * CHORABARI_AVG_Q, dt_min=1.0, domain="mandakini",
+             eng=None):
     """Inject a dam-break pulse at `source` and route it to every downstream node.
 
     Returns a per-settlement list: peak discharge, arrival/lead time (travel time
     from the source, i.e. the warning available if the breach is detected at
-    source), and severity band.
+    source), and severity band. Pass a preloaded `eng` to skip engine init.
     """
-    eng = core.Engine(domain)
+    if eng is None:
+        eng = core.Engine(domain)
     dom, settlements = eng.dom, eng.settlements
     by_name = {s.name: s for s in settlements}
     if source not in by_name:

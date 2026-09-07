@@ -56,6 +56,29 @@ class Engine:
         self.net = routing.build_network(self.dom, self.settlements)
         self._by_name = {s.name: s for s in self.settlements}
 
+    # ---- fast construction from a precomputed blob ----------------------
+    # Building the domain and routing network takes ~14 s; loading a pickle of
+    # the finished objects takes under a second. That difference is what makes a
+    # serverless deploy viable: the heavy work runs once at build time, and each
+    # cold start just loads the result.
+    def to_blob(self):
+        return {"dom": self.dom, "settlements": self.settlements, "net": self.net}
+
+    @classmethod
+    def from_blob(cls, blob):
+        self = cls.__new__(cls)
+        self.dom = blob["dom"]
+        self.settlements = blob["settlements"]
+        self.net = blob["net"]
+        self._by_name = {s.name: s for s in self.settlements}
+        return self
+
+    @classmethod
+    def load(cls, path):
+        import pickle
+        with open(path, "rb") as f:
+            return cls.from_blob(pickle.load(f))
+
     # ---- geography -------------------------------------------------------
     def settlement_summaries(self):
         return [s.summary() for s in self.settlements]

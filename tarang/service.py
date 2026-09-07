@@ -1,0 +1,93 @@
+"""
+Tarang service layer.
+
+The single source of truth for what the API returns. Both the local Flask server
+and the Vercel serverless functions call these functions, so the two deploys
+cannot drift apart.
+
+The engine is loaded once from the precomputed pickle (data/engine_mandakini.pkl)
+and kept at module scope. On a warm serverless invocation this is already in
+memory; on a cold start it loads in under a second, instead of the ~14 s a full
+rebuild would cost.
+"""
+import os
+
+import engine as core
+import cap as capmod
+import glof as glofmod
+import hindcast as hc
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PICKLE = os.path.join(HERE, "..", "data", "engine_mandakini.pkl")
+
+_ENG = None
+
+
+def engine():
+    """The shared engine, loaded from the pickle on first use."""
+    global _ENG
+    if _ENG is None:
+        if os.path.exists(PICKLE):
+            _ENG = core.Engine.load(PICKLE)
+        else:                                  # dev fallback: build it live
+            _ENG = core.Engine("mandakini")
+    return _ENG
+
+
+# --------------------------------------------------------------------------
+def settlements():
+    eng = engine()
+    return {"domain": eng.dom.meta, "settlements": eng.settlement_summaries()}
+
+
+def run(params):
+    eng = engine()
+    sc = core.Scenario(
+        total_mm=float(params.get("total_mm", 100)),
+        duration_min=float(params.get("duration_min", 60)),
+        radius_km=float(params.get("radius_km", 8)),
+        centre=params.get("centre") or None,
+        soil_moisture=float(params.get("soil_moisture", 0.5)),
+    )
+    return eng.run(sc)
+
+
+def cap(params):
+    eng = engine()
+    name = params.get("settlement")
+    s = eng._by_name.get(name)
+    if s is None:
+        return None
+    return capmod.build_cap(s.name, s.lat, s.lon, s.population, params,
+                            params.get("scenario_label", ""))
+
+
+def glof(params):
+    eng = engine()
+    rows = glofmod.run_glof(
+        source=params.get("source", "Kedarnath"),
+        volume_m3=float(params.get("volume_m3", glofmod.CHORABARI_VOLUME_M3)),
+        peak_q=float(params.get("peak_q", 2.0 * glofmod.CHORABARI_AVG_Q)),
+        eng=eng)
+    return {"source": params.get("source", "Kedarnath"), "settlements": rows}
+
+
+def hindcast(params):
+    eng = engine()
+    moisture = float(params.get("moisture", 0.8))
+    a = hc.case_a_raw_imerg(eng, moisture, verbose=False)
+    b = hc.case_b_gauge_cloudburst(eng, moisture, verbose=False)
+    ked_a = next((w for w in a if w["settlement"] == hc.SITE), None)
+    ked_b = next((w for w in b if w["settlement"] == hc.SITE), None)
+    return {
+        "site": hc.SITE,
+        "gauge_total_mm": hc.GAUGE_TOTAL_MM,
+        "raw_imerg": a,
+        "gauge_anchored": b,
+        "verdict": {
+            "site": hc.SITE,
+            "raw": ked_a, "anchored": ked_b,
+            "note": ("The 06:45 17-Jun Chorabari lake burst was a GLOF, a "
+                     "non-rainfall trigger, reproduced separately by the GLOF path."),
+        },
+    }

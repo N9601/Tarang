@@ -85,22 +85,25 @@ def case_a_raw_imerg(eng, moisture, verbose=True):
     warnings = routing.forecast_network(eng.dom, eng.settlements, eng.net,
                                         field, shape, moisture, dt_min=30.0)
     ordered = sorted(warnings.values(), key=lambda w: -w["unit_discharge_m3s_km2"])
-    print(f"\nIMERG wettest-cell event total: {peak_total:.0f} mm "
-          f"(gauge recorded {GAUGE_TOTAL_MM:.0f} mm in 24 h)")
-    _table("CASE A - raw IMERG (satellite-only): smoothed, under-warns", ordered)
+    if verbose:
+        print(f"\nIMERG wettest-cell event total: {peak_total:.0f} mm "
+              f"(gauge recorded {GAUGE_TOTAL_MM:.0f} mm in 24 h)")
+        _table("CASE A - raw IMERG (satellite-only): smoothed, under-warns", ordered)
     return ordered
 
 
-def case_b_gauge_cloudburst(eng, moisture, burst_min=BURST_MIN):
+def case_b_gauge_cloudburst(eng, moisture, burst_min=BURST_MIN, verbose=True):
     res = eng.run(core.Scenario(total_mm=GAUGE_TOTAL_MM, duration_min=burst_min,
                                 centre=SITE, soil_moisture=moisture, radius_km=10))
-    _table(f"CASE B - gauge-anchored {GAUGE_TOTAL_MM:.0f} mm over "
-           f"{burst_min:.0f} min at {SITE}: reproduces the flood", res["settlements"])
+    if verbose:
+        _table(f"CASE B - gauge-anchored {GAUGE_TOTAL_MM:.0f} mm over "
+               f"{burst_min:.0f} min at {SITE}: reproduces the flood", res["settlements"])
     return res["settlements"]
 
 
-def run(moisture=0.8, verbose=True):
-    eng = core.Engine("mandakini")
+def run(moisture=0.8, verbose=True, eng=None):
+    if eng is None:
+        eng = core.Engine("mandakini")
     a = case_a_raw_imerg(eng, moisture, verbose=verbose)
     b = case_b_gauge_cloudburst(eng, moisture)
 
