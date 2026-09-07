@@ -32,7 +32,6 @@ import io
 import os
 
 import numpy as np
-import requests
 
 # GES DISC OPeNDAP root for IMERG half-hourly, V07.
 IMERG_ROOT = ("https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/"
@@ -56,6 +55,8 @@ def _session():
     is why URS returned 'Access denied' despite a correct login. A plain session
     with a cookie jar is exactly right.
     """
+    import requests   # lazy: only the live fetch needs it, keeping the
+                      # serverless bundle to numpy alone (hindcast uses the cache)
     s = requests.Session()
     s.headers.update({"User-Agent": "Tarang/0.1 (SIH26192)"})
     return s

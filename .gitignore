@@ -19,3 +19,8 @@ _smoketest.py
 
 # generated at server startup from the DEM
 app/static/terrain.png
+
+# node / vite
+web/node_modules/
+web/dist/
+.vercel/
