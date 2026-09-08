@@ -13,7 +13,7 @@ FREE - THE ONLY THINGS WE ACTUALLY NEED
 [x] 2. ISRO Bhuvan/Bhoonidhi login   -> DONE (n9601). LULC + village geocoding via Bhuvan API
 [x] 3. 2013 Kedarnath rain + damage  -> DONE, see docs/hindcast_2013.md (325mm gauge, GLOF 0.61M m3, 06:45 breach)
 [ ] 4. Full settlement list          -> names, lat/lon, population (I compile from open Census/LGD + Bhuvan)
-[ ] 5. Offline map tiles             -> for the map view in the UI (I handle in code)
+[x] 5. Offline map tiles             -> DONE - local caching proxy + fetch_tiles.py pre-seed
 
 DEPLOYMENT PHASE - NOT NEEDED FOR THE PROTOTYPE (each has a free stand-in)
 [-] 6. IMD rainfall (observed)       -> STAND-IN: GPM IMERG (already have, #1)
