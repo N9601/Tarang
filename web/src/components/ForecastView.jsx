@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { api, bandColor, fmt } from '../api.js'
 import ValleyMap from './ValleyMap.jsx'
+import { useLang } from '../i18n.jsx'
 import Hydrograph from './Hydrograph.jsx'
 
 // One-click demo scenarios: [label, rain mm, duration min, centre, soil %].
@@ -11,6 +12,7 @@ const PRESETS = [
 ]
 
 export default function ForecastView({ domain, settlements }) {
+  const { t } = useLang()
   const [rain, setRain] = useState(325)
   const [dur, setDur] = useState(360)
   const [centre, setCentre] = useState('Kedarnath')
@@ -102,7 +104,7 @@ export default function ForecastView({ domain, settlements }) {
   return (
     <div className="wrap">
       <aside className="controls">
-        <h2>Quick scenarios</h2>
+        <h2>{t('quick')}</h2>
         <div className="presets">
           {PRESETS.map(p => (
             <button key={p[0]} className="chip" disabled={busy}
@@ -110,23 +112,23 @@ export default function ForecastView({ domain, settlements }) {
           ))}
         </div>
 
-        <h2 style={{ marginTop: 22 }}>Custom storm</h2>
-        <label>Rain at centre <span className="val">{rain} mm</span></label>
+        <h2 style={{ marginTop: 22 }}>{t('custom')}</h2>
+        <label>{t('rain_at')} <span className="val">{rain} mm</span></label>
         <input type="range" min="20" max="400" step="5" value={rain}
           onChange={e => setRain(+e.target.value)} />
-        <label>Over <span className="val">{dur} min</span></label>
+        <label>{t('over')} <span className="val">{dur} min</span></label>
         <input type="range" min="20" max="720" step="10" value={dur}
           onChange={e => setDur(+e.target.value)} />
-        <label>Storm centred on</label>
+        <label>{t('centred')}</label>
         <select value={centre} onChange={e => setCentre(e.target.value)}>
-          <option value="">valley head (default)</option>
+          <option value="">{t('valley_head')}</option>
           {settlements.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
         </select>
-        <label>Soil already wet <span className="val">{soil}%</span></label>
+        <label>{t('soil')} <span className="val">{soil}%</span></label>
         <input type="range" min="0" max="100" step="5" value={soil}
           onChange={e => setSoil(+e.target.value)} />
         <button className="btn" onClick={() => run(null)} disabled={busy}>
-          {busy ? 'Running…' : 'Run forecast'}
+          {busy ? t('running') : t('run')}
         </button>
         <p className="muted" style={{ marginTop: 16 }}>{status}</p>
       </aside>
@@ -144,18 +146,18 @@ export default function ForecastView({ domain, settlements }) {
         <div className={'banner ' + worst}>
           <span>{res
             ? (worst === 'GREEN'
-              ? 'No significant flooding across the valley.'
-              : `${worst} alert. ${atRisk.length} settlement${atRisk.length !== 1 ? 's' : ''} at risk.`)
-            : 'Set a storm and run the forecast.'}</span>
+              ? t('no_flood')
+              : t('alert_line', worst, atRisk.length))
+            : t('set_storm')}</span>
           <span className="muted">{res ? res.scenario.label : ''}</span>
         </div>
 
         {res && (
           <div className="summary">
-            <div className="stat-sm"><b>{atRisk.filter(s => s.alert === 'RED').length}</b><span>settlements RED</span></div>
-            <div className="stat-sm"><b>{fmt(popRisk)}</b><span>people at risk</span></div>
-            <div className="stat-sm"><b>{fmt(maxLead)} min</b><span>longest lead time</span></div>
-            <div className="stat-sm"><b>{fmt(Math.max(...res.settlements.map(s => s.peak_discharge_m3s)))} m³/s</b><span>peak discharge</span></div>
+            <div className="stat-sm"><b>{atRisk.filter(s => s.alert === 'RED').length}</b><span>{t('s_red')}</span></div>
+            <div className="stat-sm"><b>{fmt(popRisk)}</b><span>{t('s_pop')}</span></div>
+            <div className="stat-sm"><b>{fmt(maxLead)} min</b><span>{t('s_lead')}</span></div>
+            <div className="stat-sm"><b>{fmt(Math.max(...res.settlements.map(s => s.peak_discharge_m3s)))} m³/s</b><span>{t('s_peak')}</span></div>
           </div>
         )}
 
@@ -171,10 +173,10 @@ export default function ForecastView({ domain, settlements }) {
                 onClick={() => { setSel(s.settlement); setCap(null) }}>
                 <span className="band">{s.alert}</span>
                 <div className="name">{s.settlement}</div>
-                <div className="row"><span>Peak discharge</span><b>{fmt(s.peak_discharge_m3s)} m³/s</b></div>
-                <div className="row"><span>Lead time</span><b>{fmt(s.lead_time_min)} min</b></div>
-                <div className="row"><span>Catchment</span><b>{s.catchment_km2} km²</b></div>
-                <div className="row"><span>Unstable slope</span><b>{s.landslide_unstable_slope_pct}%</b></div>
+                <div className="row"><span>{t('peak')}</span><b>{fmt(s.peak_discharge_m3s)} m³/s</b></div>
+                <div className="row"><span>{t('lead')}</span><b>{fmt(s.lead_time_min)} min</b></div>
+                <div className="row"><span>{t('catchment')}</span><b>{s.catchment_km2} km²</b></div>
+                <div className="row"><span>{t('unstable')}</span><b>{s.landslide_unstable_slope_pct}%</b></div>
               </div>
             ))}
           </div>
@@ -185,12 +187,12 @@ export default function ForecastView({ domain, settlements }) {
             <Hydrograph w={selW} />
             <div className="chart" style={{ marginTop: 14 }}>
               <div className="alertbar">
-                <button onClick={showCap}>{cap ? 'Hide alert message' : 'Show alert message (CAP)'}</button>
-                {cap && <button onClick={copyCap}>{copied ? '✓ Copied' : 'Copy'}</button>}
+                <button onClick={showCap}>{cap ? t('hide_cap') : t('show_cap')}</button>
+                {cap && <button onClick={copyCap}>{copied ? t('copied') : t('copy')}</button>}
                 {['RED', 'ORANGE'].includes(selW.alert) &&
-                  <button onClick={doDispatch}>Dispatch alert to residents</button>}
+                  <button onClick={doDispatch}>{t('dispatch_btn')}</button>}
                 <button onClick={downloadReport} disabled={reportBusy}>
-                  {reportBusy ? 'Preparing…' : '⭳ Situation report (PDF)'}</button>
+                  {reportBusy ? t('preparing') : t('sitrep')}</button>
                 <span className="muted">CAP for SACHET · SMS/cell-broadcast dispatch · SITREP</span>
               </div>
               {cap && <pre className="cap">{cap}</pre>}

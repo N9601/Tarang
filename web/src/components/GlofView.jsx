@@ -1,7 +1,9 @@
 import React, { useState } from 'react'
 import { bandColor, api } from '../api.js'
+import { useLang } from '../i18n.jsx'
 
 export default function GlofView({ settlements }) {
+  const { t } = useLang()
   const [source, setSource] = useState('Kedarnath')
   const [busy, setBusy] = useState(false)
   const [d, setD] = useState(null)
@@ -15,7 +17,7 @@ export default function GlofView({ settlements }) {
   return (
     <main style={{ maxWidth: 980 }}>
       <div className="explain">
-        <h3>Glacial-lake-burst trigger — catching what rainfall misses</h3>
+        <h3>{t('glof_h')}</h3>
         <p>The 2013 Kedarnath town was destroyed not by rain but by the Chorabari
           moraine dam bursting at 06:45 on 17 June — a glacial-lake-outburst flood.
           No rain, so a rainfall model reports GREEN everywhere.</p>
@@ -26,14 +28,14 @@ export default function GlofView({ settlements }) {
           lesson both disasters teach: the source gets almost no warning, but every
           town downstream gets time — time that went unused because nothing watched
           the source.</p>
-        <label style={{ display: 'inline-block', marginRight: 10 }}>Burst source</label>
+        <label style={{ display: 'inline-block', marginRight: 10 }}>{t('burst_src')}</label>
         <select value={source} onChange={e => setSource(e.target.value)}
           style={{ width: 'auto', display: 'inline-block' }}>
           {settlements.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
         </select>
         <button className="btn ghost" style={{ width: 'auto', marginLeft: 10 }}
           onClick={run} disabled={busy}>
-          {busy ? 'Routing…' : 'Trigger the lake burst'}
+          {busy ? t('running') : t('run_glof')}
         </button>
       </div>
 

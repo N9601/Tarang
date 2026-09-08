@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import Logo from '../components/Logo.jsx'
 import GovStrip from '../components/GovStrip.jsx'
+import { useLang } from '../i18n.jsx'
 
 const STATS = [
   ['~5,700', 'lives lost, Kedarnath 2013'],
@@ -18,6 +19,7 @@ const FEATURES = [
 ]
 
 export default function Landing() {
+  const { t } = useLang()
   return (
     <>
     <GovStrip />
@@ -26,21 +28,18 @@ export default function Landing() {
         <div className="brand"><Logo size={30} /><span className="bl"><i>तरंग</i> TARANG</span></div>
         <div className="lnav-r">
           <span className="tag">SIH 2026 · SIH26192 · Team Prahari</span>
-          <Link className="btn-primary sm" to="/login">Official sign-in</Link>
+          <Link className="btn-primary sm" to="/login">{t('sign_in')}</Link>
         </div>
       </header>
 
       <section className="hero">
         <div className="hero-in">
-          <span className="eyebrow">For State &amp; District Disaster Management Authorities</span>
-          <h1>Minutes of warning,<br />before the water reaches the village.</h1>
-          <p>Himalayan flash floods are a lead-time problem, not a forecasting one.
-            The rain is measured; what is missing is turning it into
-            <b> how much water is coming to this settlement, and in how many minutes.</b>
-            Tarang is that step.</p>
+          <span className="eyebrow">{t('eyebrow')}</span>
+          <h1>{t('hero_h1a')}<br />{t('hero_h1b')}</h1>
+          <p>{t('hero_p')}<b>{t('hero_pb')}</b>{t('hero_pe')}</p>
           <div className="hero-cta">
-            <Link className="btn-primary" to="/login">Enter the console</Link>
-            <a className="btn-ghost" href="#how">How it works</a>
+            <Link className="btn-primary" to="/login">{t('enter_console')}</Link>
+            <a className="btn-ghost" href="#how">{t('how_it_works')}</a>
           </div>
         </div>
       </section>
@@ -52,19 +51,19 @@ export default function Landing() {
       </section>
 
       <section className="feat" id="how">
-        <h2>What it does</h2>
+        <h2>{t('what_it_does')}</h2>
         <div className="featlist">
-          {FEATURES.map(([t, d], i) => (
-            <div key={t} className="featrow">
+          {FEATURES.map(([ft, d], i) => (
+            <div key={ft} className="featrow">
               <span className="fnum">{String(i + 1).padStart(2, '0')}</span>
-              <div><h3>{t}</h3><p>{d}</p></div>
+              <div><h3>{ft}</h3><p>{d}</p></div>
             </div>
           ))}
         </div>
       </section>
 
       <section className="how">
-        <h2>How it works</h2>
+        <h2>{t('how_it_works')}</h2>
         <ol className="steps">
           <li><b>Read the mountain.</b> An elevation model becomes flow paths and each settlement's catchment.</li>
           <li><b>Rain to runoff.</b> SCS Curve Number, adjusted for how wet the ground already is.</li>
@@ -83,7 +82,7 @@ export default function Landing() {
           <p>A control-room console for disaster officials, ready to pilot with a
             state disaster management authority.</p>
         </div>
-        <Link className="btn-primary" to="/login">Official sign-in</Link>
+        <Link className="btn-primary" to="/login">{t('sign_in')}</Link>
       </section>
 
       <footer className="govfoot">

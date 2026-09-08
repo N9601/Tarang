@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { api, bandColor, fmt } from '../api.js'
 import ValleyMap from './ValleyMap.jsx'
+import { useLang } from '../i18n.jsx'
 
 function Spark({ data, color = '#4a90d9' }) {
   if (!data || data.length < 2) return <svg width="90" height="22" />
@@ -20,6 +21,7 @@ const clock = (m) => {
 }
 
 export default function LiveView({ domain, settlements }) {
+  const { t } = useLang()
   const [st, setSt] = useState(null)
   const [busy, setBusy] = useState(false)
   const [sel, setSel] = useState(null)
@@ -47,16 +49,16 @@ export default function LiveView({ domain, settlements }) {
   return (
     <main>
       <div className="explain" style={{ marginBottom: 16 }}>
-        <h3>Live monitoring — real-time field telemetry</h3>
+        <h3>{t('live_h')}</h3>
         <p>A separate field-station application streams sensor readings (rain gauges,
           river-stage and soil-moisture probes) as a storm unfolds. Tarang ingests
           each batch, re-runs the model, and escalates alerts automatically. Start
           the built-in simulation, or run <code>python3 sim/field_sim.py</code> in
           another terminal to stream from the standalone app.</p>
         <div className="live-ctrl">
-          <button className="btn-primary sm" disabled={busy} onClick={() => ctrl('start')}>▶ Start simulation</button>
-          <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('stop')}>Pause</button>
-          <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('reset')}>Reset</button>
+          <button className="btn-primary sm" disabled={busy} onClick={() => ctrl('start')}>{t('start_sim')}</button>
+          <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('stop')}>{t('pause')}</button>
+          <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('reset')}>{t('reset')}</button>
           {st && <span className="live-clock">
             <span className={'dot ' + (st.running ? 'on' : '')} /> {clock(st.clock_min)} ·
             rain accumulated {st.accum_mm} mm · soil {Math.round(st.soil_moisture * 100)}%
@@ -76,8 +78,8 @@ export default function LiveView({ domain, settlements }) {
           warnings={warnings} selected={sel} onSelect={setSel} />
 
         <div className="alertlog">
-          <div className="section-h" style={{ margin: '0 0 8px' }}>Alert timeline</div>
-          {(!st || !st.alerts.length) && <p className="muted">No alerts yet.</p>}
+          <div className="section-h" style={{ margin: '0 0 8px' }}>{t('alert_timeline')}</div>
+          {(!st || !st.alerts.length) && <p className="muted">{t('no_alerts')}</p>}
           {st && st.alerts.map((a, i) => (
             <div key={i} className="alertrow" style={{ '--c': bandColor(a.band) }}>
               <span className="at">{clock(a.clock_min)}</span>
@@ -88,7 +90,7 @@ export default function LiveView({ domain, settlements }) {
         </div>
       </div>
 
-      <div className="section-h">Rain gauges</div>
+      <div className="section-h">{t('rain_gauges')}</div>
       <div className="stations">
         {rain.map(s => (
           <div key={s.id} className="stn">
@@ -100,7 +102,7 @@ export default function LiveView({ domain, settlements }) {
       </div>
 
       {stage.length > 0 && <>
-        <div className="section-h">River-stage sensors</div>
+        <div className="section-h">{t('stage_sensors')}</div>
         <div className="stations">
           {stage.map(s => (
             <div key={s.id} className="stn">

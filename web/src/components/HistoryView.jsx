@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { bandColor, fmt } from '../api.js'
+import { useLang } from '../i18n.jsx'
 
 export default function HistoryView() {
+  const { t } = useLang()
   const [data, setData] = useState(null)
   const [open, setOpen] = useState(null)
   const [detail, setDetail] = useState({})
@@ -23,12 +25,12 @@ export default function HistoryView() {
   return (
     <main style={{ maxWidth: 980 }}>
       <div className="explain" style={{ marginBottom: 16 }}>
-        <h3>Event history &amp; audit trail</h3>
+        <h3>{t('history_h')}</h3>
         <p>Every monitored event and the alerts it issued are recorded, so officials
           can review what the system warned, for whom, and when — the accountability
           a real early-warning service needs.</p>
         <div className="live-ctrl">
-          <button className="btn-ghost sm" onClick={load}>Refresh</button>
+          <button className="btn-ghost sm" onClick={load}>{t('refresh')}</button>
           {data && <span className="muted">Storage: <b>{data.backend}</b> ·
             {' '}{data.events.length} event{data.events.length !== 1 ? 's' : ''} recorded</span>}
         </div>

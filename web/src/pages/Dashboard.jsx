@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
+import { useLang } from '../i18n.jsx'
 import Logo from '../components/Logo.jsx'
 import GovStrip from '../components/GovStrip.jsx'
 import ForecastView from '../components/ForecastView.jsx'
@@ -11,15 +12,16 @@ import LiveView from '../components/LiveView.jsx'
 import HistoryView from '../components/HistoryView.jsx'
 
 const TABS = [
-  ['forecast', 'Forecast'],
-  ['live', 'Live Monitor'],
-  ['hindcast', '2013 Hindcast'],
-  ['glof', 'Lake Burst'],
-  ['history', 'History'],
+  ['forecast', 'tab_forecast'],
+  ['live', 'tab_live'],
+  ['hindcast', 'tab_hindcast'],
+  ['glof', 'tab_glof'],
+  ['history', 'tab_history'],
 ]
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
+  const { t } = useLang()
   const nav = useNavigate()
   const [tab, setTab] = useState('forecast')
   const [domain, setDomain] = useState(null)
@@ -38,12 +40,11 @@ export default function Dashboard() {
       <header className="top">
         <Logo size={30} />
         <h1 className="bl"><i>तरंग</i> TARANG</h1>
-        <span className="sub">Flash-flood &amp; landslide early warning ·
-          Mandakini valley</span>
+        <span className="sub">{t('sub_console')}</span>
         <nav className="tabs">
           {TABS.map(([k, label]) => (
             <button key={k} className={tab === k ? 'active' : ''}
-              onClick={() => setTab(k)}>{label}</button>
+              onClick={() => setTab(k)}>{t(label)}</button>
           ))}
         </nav>
         <div className="userbox">
@@ -51,7 +52,7 @@ export default function Dashboard() {
             <b>{user?.name || 'Official'}</b>
             <span>{user?.role} · {user?.district}</span>
           </div>
-          <button className="signout" onClick={() => { logout(); nav('/') }}>Sign out</button>
+          <button className="signout" onClick={() => { logout(); nav('/') }}>{t('sign_out')}</button>
         </div>
       </header>
 

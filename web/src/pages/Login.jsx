@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
 import GovStrip from '../components/GovStrip.jsx'
+import { useLang } from '../i18n.jsx'
 
 const ROLES = [
   'District Disaster Management Officer',
@@ -12,6 +13,7 @@ const ROLES = [
 
 export default function Login() {
   const { login } = useAuth()
+  const { t } = useLang()
   const nav = useNavigate()
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
@@ -54,34 +56,34 @@ export default function Login() {
 
       <div className="auth-right">
         <form className="auth-card" onSubmit={submit}>
-          <h3>Official sign-in</h3>
-          <p className="muted">Use your department email and password.</p>
+          <h3>{t('login_h')}</h3>
+          <p className="muted">{t('login_sub')}</p>
 
-          <label>Official email</label>
+          <label>{t('email')}</label>
           <input type="email" value={email} placeholder="name@sdma.gov.in"
             onChange={e => setEmail(e.target.value)} />
 
-          <label>Password</label>
+          <label>{t('password')}</label>
           <input type="password" value={pw} placeholder="••••••••"
             onChange={e => setPw(e.target.value)} />
 
-          <label>Role</label>
+          <label>{t('role')}</label>
           <select value={role} onChange={e => setRole(e.target.value)}>
             {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
 
-          <label>District</label>
+          <label>{t('district')}</label>
           <input value={district} onChange={e => setDistrict(e.target.value)} />
 
-          <button className="btn-primary full" type="submit">Sign in</button>
+          <button className="btn-primary full" type="submit">{t('sign_in_btn')}</button>
           <button className="btn-ghost full" type="button" onClick={demo}>
-            Continue with demo access
+            {t('demo_btn')}
           </button>
 
           <p className="disclaimer">Prototype login — no real credentials are stored
             or verified. Not an official government system.</p>
         </form>
-        <Link className="back" to="/">← Back to overview</Link>
+        <Link className="back" to="/">{t('back')}</Link>
       </div>
     </div>
     </>

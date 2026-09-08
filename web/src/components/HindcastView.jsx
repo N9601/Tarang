@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { bandColor, api } from '../api.js'
+import { useLang } from '../i18n.jsx'
 
 function Row({ w }) {
   return (
@@ -23,6 +24,7 @@ function Table({ rows }) {
 }
 
 export default function HindcastView() {
+  const { t } = useLang()
   const [busy, setBusy] = useState(false)
   const [d, setD] = useState(null)
 
@@ -35,7 +37,7 @@ export default function HindcastView() {
   return (
     <main style={{ maxWidth: 980 }}>
       <div className="explain">
-        <h3>2013 Kedarnath hindcast — the strongest test</h3>
+        <h3>{t('hindcast_h')}</h3>
         <p>Fed the rainfall that actually fell on 16–17 June 2013, would Tarang have
           raised the alarm? The outcome is known, so the model cannot hide.</p>
         <p><b>Case A — raw satellite (GPM IMERG):</b> the satellite smooths the
@@ -44,7 +46,7 @@ export default function HindcastView() {
           realistic cloudburst concentration, the disaster is reproduced — no
           threshold changed, only the rainfall corrected to ground truth.</p>
         <button className="btn ghost" style={{ width: 'auto' }} onClick={run} disabled={busy}>
-          {busy ? 'Running…' : 'Run the 2013 hindcast'}
+          {busy ? t('running') : t('run_hindcast')}
         </button>
       </div>
 

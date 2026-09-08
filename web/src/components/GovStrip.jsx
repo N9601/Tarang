@@ -1,15 +1,20 @@
 import React from 'react'
+import { useLang } from '../i18n.jsx'
 
-// Government-portal style utility strip + tricolour rule. Deliberately generic:
-// it evokes the official design language without using any real emblem or
-// claiming to be a government site (the prototype notice stays everywhere).
+// Government-portal style utility strip + tricolour rule, with the classic
+// language toggle. Generic by design: no real emblem, prototype notice always on.
 export default function GovStrip() {
+  const { lang, toggle, t } = useLang()
   return (
     <>
       <div className="govstrip">
-        <span>An early-warning initiative for State &amp; District Disaster
-          Management Authorities</span>
-        <span className="gs-r">प्रोटोटाइप · Prototype · SIH 2026 · Team Prahari</span>
+        <span>{t('strip_left')}</span>
+        <span className="gs-r">
+          {t('strip_right')}
+          <button className="langbtn" onClick={toggle}>
+            {lang === 'en' ? 'हिंदी' : 'English'}
+          </button>
+        </span>
       </div>
       <div className="tricolor" />
     </>

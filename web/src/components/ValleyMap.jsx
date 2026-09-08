@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { bandColor } from '../api.js'
+import { useLang } from '../i18n.jsx'
 
 const LEGEND = [['RED', 'severe'], ['ORANGE', 'significant'],
   ['YELLOW', 'minor'], ['GREEN', 'none']]
@@ -18,6 +19,7 @@ function Fit({ bounds }) {
 // Interactive valley map: satellite imagery, settlements as band-coloured
 // markers, the storm footprint, and a wave animation. Same props as before.
 export default function ValleyMap({ domain, settlements, warnings, storm, selected, onSelect }) {
+  const { t } = useLang()
   const [lit, setLit] = useState({})
   const [base, setBase] = useState('sat')
   const timers = useRef([])
@@ -82,9 +84,9 @@ export default function ValleyMap({ domain, settlements, warnings, storm, select
 
       <div className="maptools">
         <button className="mtbtn" onClick={() => setBase(base === 'sat' ? 'topo' : 'sat')}>
-          {base === 'sat' ? 'Terrain' : 'Satellite'}
+          {base === 'sat' ? t('terrain') : t('satellite')}
         </button>
-        {warnings && <button className="mtbtn" onClick={play}>▶ Play wave</button>}
+        {warnings && <button className="mtbtn" onClick={play}>{t('play_wave')}</button>}
       </div>
       <div className="legend">
         {LEGEND.map(([b, t]) => (
