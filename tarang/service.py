@@ -91,3 +91,35 @@ def hindcast(params):
                      "non-rainfall trigger, reproduced separately by the GLOF path."),
         },
     }
+
+
+# ---- live monitoring ----------------------------------------------------
+import live as livemod   # noqa: E402
+
+
+def ingest(batch):
+    livemod.STATE.ingest(batch, engine())
+    return {"ok": True}
+
+
+def live_state():
+    return livemod.STATE.snapshot()
+
+
+def sim_start(params=None):
+    eng = engine()
+    centre = (params or {}).get("centre", "Kedarnath")
+    livemod.run_in_process(eng, eng.settlements, centre=centre,
+                           speed=float((params or {}).get("speed", 0.6)))
+    return {"ok": True, "started": True}
+
+
+def sim_stop():
+    livemod.stop_in_process()
+    return {"ok": True}
+
+
+def sim_reset():
+    livemod.stop_in_process()
+    livemod.STATE.reset()
+    return {"ok": True}

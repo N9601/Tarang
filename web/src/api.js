@@ -14,6 +14,7 @@ export const api = {
   run: (body) => jpost('/api/run', body),
   glof: (body) => jpost('/api/glof', body),
   hindcast: (body) => jpost('/api/hindcast', body),
+  live: () => fetch('/api/live').then(r => r.json()),
   cap: async (body) => {
     const r = await fetch('/api/cap', {
       method: 'POST',

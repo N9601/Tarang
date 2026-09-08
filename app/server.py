@@ -57,6 +57,32 @@ def cap():
     return Response(xml, mimetype="application/xml")
 
 
+# ---- live monitoring: field telemetry in, live state out ----------------
+@app.route("/api/ingest", methods=["POST"])
+def ingest():
+    return jsonify(svc.ingest(request.get_json(force=True) or {}))
+
+
+@app.route("/api/live")
+def live():
+    return jsonify(svc.live_state())
+
+
+@app.route("/api/sim/start", methods=["POST"])
+def sim_start():
+    return jsonify(svc.sim_start(request.get_json(silent=True) or {}))
+
+
+@app.route("/api/sim/stop", methods=["POST"])
+def sim_stop():
+    return jsonify(svc.sim_stop())
+
+
+@app.route("/api/sim/reset", methods=["POST"])
+def sim_reset():
+    return jsonify(svc.sim_reset())
+
+
 # ---- static: the built React app, terrain image, fallback --------------
 @app.route("/terrain.png")
 def terrain():

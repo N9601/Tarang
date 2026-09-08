@@ -6,9 +6,11 @@ import Logo from '../components/Logo.jsx'
 import ForecastView from '../components/ForecastView.jsx'
 import HindcastView from '../components/HindcastView.jsx'
 import GlofView from '../components/GlofView.jsx'
+import LiveView from '../components/LiveView.jsx'
 
 const TABS = [
   ['forecast', 'Forecast'],
+  ['live', 'Live Monitor'],
   ['hindcast', '2013 Hindcast'],
   ['glof', 'Lake Burst'],
 ]
@@ -55,6 +57,8 @@ export default function Dashboard() {
 
       {!err && domain && tab === 'forecast' &&
         <ForecastView domain={domain} settlements={settlements} />}
+      {!err && domain && tab === 'live' &&
+        <LiveView domain={domain} settlements={settlements} />}
       {!err && domain && tab === 'hindcast' && <HindcastView />}
       {!err && domain && tab === 'glof' && <GlofView settlements={settlements} />}
 
