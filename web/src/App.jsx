@@ -4,10 +4,12 @@ import { AuthProvider, useAuth } from './auth.jsx'
 import { LangProvider } from './i18n.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
+import Signup from './pages/Signup.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 
 function Protected({ children }) {
-  const { user } = useAuth()
+  const { user, ready } = useAuth()
+  if (!ready) return null
   return user ? children : <Navigate to="/login" replace />
 }
 
@@ -18,6 +20,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
         <Route path="/app" element={<Protected><Dashboard /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

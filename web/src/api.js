@@ -1,29 +1,62 @@
-// Thin fetch helpers. Same-origin in production (Vercel); proxied in dev.
-async function jpost(path, body) {
-  const r = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body || {}),
-  })
-  if (!r.ok) throw new Error(await r.text())
+// Thin fetch helpers. Same-origin; protected routes carry the session token.
+const TKEY = 'tarang_token'
+export const getToken = () => { try { return localStorage.getItem(TKEY) } catch { return null } }
+export const setToken = (t) => {
+  try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY) } catch {}
+}
+
+function headers(json = true) {
+  const h = {}
+  if (json) h['Content-Type'] = 'application/json'
+  const t = getToken()
+  if (t) h['Authorization'] = 'Bearer ' + t
+  return h
+}
+
+async function handle(r) {
+  if (r.status === 401) {
+    window.dispatchEvent(new Event('tarang:logout'))
+  }
+  if (!r.ok) {
+    let msg = r.statusText
+    try { const j = await r.json(); msg = j.error || msg } catch {}
+    throw new Error(msg)
+  }
   return r.json()
 }
 
+const jget = (path) => fetch(path, { headers: headers(false) }).then(handle)
+const jpost = (path, body) => fetch(path, {
+  method: 'POST', headers: headers(), body: JSON.stringify(body || {}),
+}).then(handle)
+
 export const api = {
-  settlements: () => fetch('/api/settlements').then(r => r.json()),
+  // valley model
+  settlements: () => jget('/api/settlements'),
   run: (body) => jpost('/api/run', body),
   glof: (body) => jpost('/api/glof', body),
   hindcast: (body) => jpost('/api/hindcast', body),
-  live: () => fetch('/api/live').then(r => r.json()),
+  live: () => jget('/api/live'),
   dispatch: (body) => jpost('/api/dispatch', body),
   cap: async (body) => {
-    const r = await fetch('/api/cap', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
+    const r = await fetch('/api/cap', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
     return r.text()
   },
+  // accounts
+  signup: (body) => jpost('/api/auth/signup', body),
+  login: (body) => jpost('/api/auth/login', body),
+  logout: () => jpost('/api/auth/logout'),
+  me: () => jget('/api/auth/me'),
+  roles: () => jget('/api/auth/roles'),
+  // national watch + alerts
+  national: () => jget('/api/national'),
+  nationalSite: (id) => jget('/api/national/site/' + encodeURIComponent(id)),
+  nationalRefresh: () => jpost('/api/national/refresh'),
+  drill: (body) => jpost('/api/national/drill', body),
+  locate: (q) => jget('/api/national/locate?q=' + encodeURIComponent(q)),
+  locateAt: (lat, lon) => jget(`/api/national/locate?lat=${lat}&lon=${lon}`),
+  alerts: (after = 0) => jget('/api/alerts?after=' + after),
+  ack: (id) => jpost(`/api/alerts/${id}/ack`),
 }
 
 export const BAND = {

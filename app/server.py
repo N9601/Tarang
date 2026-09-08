@@ -28,6 +28,111 @@ svc.engine()
 print("Tarang: ready.")
 
 
+# ---- accounts + session guard -------------------------------------------
+def _token():
+    h = request.headers.get("Authorization", "")
+    if h.startswith("Bearer "):
+        return h[7:].strip()
+    return request.args.get("token") or None
+
+
+def _user():
+    return svc.auth_me(_token())
+
+
+@app.before_request
+def guard():
+    """Protected API surface: the national watch and alert feed need a session."""
+    p = request.path
+    if p.startswith("/api/national") or p.startswith("/api/alerts"):
+        if _user() is None:
+            return jsonify({"error": "sign in required"}), 401
+
+
+@app.route("/api/auth/signup", methods=["POST"])
+def auth_signup():
+    res, err = svc.auth_signup(request.get_json(force=True) or {})
+    if err:
+        return jsonify({"error": err}), 400
+    return jsonify(res)
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def auth_login():
+    res, err = svc.auth_login(request.get_json(force=True) or {})
+    if err:
+        return jsonify({"error": err}), 401
+    return jsonify(res)
+
+
+@app.route("/api/auth/me")
+def auth_me():
+    u = _user()
+    if u is None:
+        return jsonify({"error": "sign in required"}), 401
+    return jsonify({"user": u})
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def auth_logout():
+    svc.auth_logout(_token())
+    return jsonify({"ok": True})
+
+
+@app.route("/api/auth/roles")
+def auth_roles():
+    return jsonify({"roles": svc.auth_roles()})
+
+
+# ---- national watch + alerts ---------------------------------------------
+@app.route("/api/national")
+def national():
+    return jsonify(svc.national())
+
+
+@app.route("/api/national/site/<site_id>")
+def national_site(site_id):
+    d = svc.national_site(site_id)
+    if d is None:
+        return jsonify({"error": "unknown site"}), 404
+    return jsonify(d)
+
+
+@app.route("/api/national/refresh", methods=["POST"])
+def national_refresh():
+    return jsonify(svc.national_refresh())
+
+
+@app.route("/api/national/drill", methods=["POST"])
+def national_drill():
+    return jsonify(svc.national_drill(request.get_json(silent=True) or {}))
+
+
+@app.route("/api/national/locate")
+def national_locate():
+    try:
+        d = svc.national_locate({"q": request.args.get("q"),
+                                 "lat": request.args.get("lat"),
+                                 "lon": request.args.get("lon")})
+    except Exception as e:
+        return jsonify({"error": f"lookup failed ({type(e).__name__})"}), 502
+    if d is None:
+        return jsonify({"error": "place not found"}), 404
+    return jsonify(d)
+
+
+@app.route("/api/alerts")
+def alerts():
+    return jsonify(svc.alerts(request.args.get("after", 0),
+                              request.args.get("limit", 100)))
+
+
+@app.route("/api/alerts/<int:aid>/ack", methods=["POST"])
+def alert_ack(aid):
+    u = _user()
+    return jsonify(svc.alert_ack(aid, u["name"] if u else "unknown"))
+
+
 # ---- API (mirrors api/index.py) -----------------------------------------
 @app.route("/api/settlements")
 def settlements():

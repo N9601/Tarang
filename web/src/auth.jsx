@@ -1,24 +1,49 @@
-// Prototype auth: a client-side session gate for the demo. There is no real
-// user database. A production deployment would replace this with the
-// government's own single sign-on (e.g. NIC Parichay) and a real backend.
-import { createContext, useContext, useState } from 'react'
+// Session auth against the backend: the server issues a token on sign-up or
+// sign-in, the browser keeps it, and every protected request carries it.
+import { createContext, useContext, useEffect, useState } from 'react'
+import { api, setToken, getToken } from './api.js'
 
-const KEY = 'tarang_session'
+const KEY = 'tarang_user'
 const Ctx = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try { return JSON.parse(localStorage.getItem(KEY) || 'null') } catch { return null }
   })
-  const login = (u) => {
-    try { localStorage.setItem(KEY, JSON.stringify(u)) } catch {}
-    setUser(u)
+  const [ready, setReady] = useState(false)
+
+  // verify the stored session on load; drop it if the server rejects it
+  useEffect(() => {
+    if (!getToken()) { setReady(true); return }
+    api.me().then(d => { setUser(d.user); persist(d.user) })
+      .catch(() => { clear() })
+      .finally(() => setReady(true))
+  }, [])
+
+  useEffect(() => {
+    const h = () => clear()
+    window.addEventListener('tarang:logout', h)
+    return () => window.removeEventListener('tarang:logout', h)
+  }, [])
+
+  function persist(u) { try { localStorage.setItem(KEY, JSON.stringify(u)) } catch {} }
+  function clear() { setToken(null); try { localStorage.removeItem(KEY) } catch {}; setUser(null) }
+
+  async function login(email, password) {
+    const d = await api.login({ email, password })
+    setToken(d.token); persist(d.user); setUser(d.user)
+    return d.user
   }
-  const logout = () => {
-    try { localStorage.removeItem(KEY) } catch {}
-    setUser(null)
+  async function signup(form) {
+    const d = await api.signup(form)
+    setToken(d.token); persist(d.user); setUser(d.user)
+    return d.user
   }
-  return <Ctx.Provider value={{ user, login, logout }}>{children}</Ctx.Provider>
+  async function logout() {
+    try { await api.logout() } catch {}
+    clear()
+  }
+  return <Ctx.Provider value={{ user, ready, login, signup, logout }}>{children}</Ctx.Provider>
 }
 
 export const useAuth = () => useContext(Ctx)

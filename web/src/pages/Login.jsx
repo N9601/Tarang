@@ -5,34 +5,34 @@ import Logo from '../components/Logo.jsx'
 import GovStrip from '../components/GovStrip.jsx'
 import { useLang } from '../i18n.jsx'
 
-const ROLES = [
-  'District Disaster Management Officer',
-  'State EOC Operator (SDMA)',
-  'Block / Aapda Mitra Coordinator',
-]
+// Demo credentials, created on first use so evaluators can enter in one click.
+const DEMO = { name: 'Duty Officer', email: 'demo@tarang.local', password: 'tarang-demo-2026',
+  role: 'District Disaster Management Officer', organisation: 'DDMA Rudraprayag (demo)',
+  state: 'Uttarakhand', district: 'Rudraprayag' }
 
 export default function Login() {
-  const { login } = useAuth()
+  const { login, signup } = useAuth()
   const { t } = useLang()
   const nav = useNavigate()
   const [email, setEmail] = useState('')
   const [pw, setPw] = useState('')
-  const [role, setRole] = useState(ROLES[0])
-  const [district, setDistrict] = useState('Rudraprayag')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault()
-    const name = email
-      ? email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
-      : 'Duty Officer'
-    login({ name, role, district, email })
-    nav('/app')
+    setErr(''); setBusy(true)
+    try { await login(email, pw); nav('/app') } catch (ex) { setErr(ex.message) }
+    setBusy(false)
   }
 
-  function demo() {
-    login({ name: 'Duty Officer', role: ROLES[0], district: 'Rudraprayag',
-      email: 'demo@sdma.gov' })
-    nav('/app')
+  async function demo() {
+    setErr(''); setBusy(true)
+    try {
+      try { await login(DEMO.email, DEMO.password) } catch { await signup(DEMO) }
+      nav('/app')
+    } catch (ex) { setErr(ex.message) }
+    setBusy(false)
   }
 
   return (
@@ -57,28 +57,21 @@ export default function Login() {
           <p className="muted">{t('login_sub')}</p>
 
           <label>{t('email')}</label>
-          <input type="email" value={email} placeholder="name@sdma.gov.in"
+          <input type="email" value={email} placeholder="name@sdma.gov.in" required
             onChange={e => setEmail(e.target.value)} />
 
           <label>{t('password')}</label>
-          <input type="password" value={pw} placeholder="••••••••"
+          <input type="password" value={pw} placeholder="••••••••" required
             onChange={e => setPw(e.target.value)} />
 
-          <label>{t('role')}</label>
-          <select value={role} onChange={e => setRole(e.target.value)}>
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
-          </select>
-
-          <label>{t('district')}</label>
-          <input value={district} onChange={e => setDistrict(e.target.value)} />
-
-          <button className="btn-primary full" type="submit">{t('sign_in_btn')}</button>
-          <button className="btn-ghost full" type="button" onClick={demo}>
+          {err && <p className="ferr">{err}</p>}
+          <button className="btn-primary full" type="submit" disabled={busy}>{t('sign_in_btn')}</button>
+          <button className="btn-ghost full" type="button" onClick={demo} disabled={busy}>
             {t('demo_btn')}
           </button>
 
-          <p className="disclaimer">Prototype login — no real credentials are stored
-            or verified. Not an official government system.</p>
+          <p className="muted" style={{ marginTop: 14 }}>{t('ll_new')} <Link to="/signup">{t('ll_create')}</Link></p>
+          <p className="disclaimer">{t('ll_disc')}</p>
         </form>
         <Link className="back" to="/">{t('back')}</Link>
       </div>

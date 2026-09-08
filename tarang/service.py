@@ -217,3 +217,87 @@ def inundation_png(params):
     eng = engine()
     res = run(params)
     return inun.overlay_png(eng.dom, eng.settlements, res["settlements"])
+
+
+# ---- accounts ------------------------------------------------------------
+import users as usersmod   # noqa: E402
+usersmod.init_db()
+
+
+def auth_signup(d):
+    return usersmod.signup(d or {})
+
+
+def auth_login(d):
+    d = d or {}
+    return usersmod.login(d.get("email"), d.get("password"))
+
+
+def auth_me(token):
+    return usersmod.me(token)
+
+
+def auth_logout(token):
+    return usersmod.logout(token)
+
+
+def auth_roles():
+    return usersmod.ROLES
+
+
+# ---- national watch: live risk across India + alert notifications ---------
+import national as natmod   # noqa: E402
+storemod.init_national()
+
+
+def _persist_alert(a):
+    storemod.add_national_alert(a)
+
+
+natmod.WATCH._on_alert = _persist_alert
+natmod.WATCH.start()
+
+
+def national():
+    return natmod.WATCH.get()
+
+
+def national_site(site_id):
+    s = natmod.WATCH.site_series(site_id)
+    snap = natmod.WATCH.get()
+    row = next((r for r in snap["sites"] if r["id"] == site_id), None)
+    if row is None:
+        return None
+    return {"site": row, "series": s}
+
+
+def national_refresh():
+    natmod.WATCH.refresh()
+    return {"ok": True, "status": natmod.WATCH.status}
+
+
+def national_drill(params):
+    p = params or {}
+    if p.get("clear"):
+        natmod.WATCH.clear_drill(p.get("site_id"))
+        return {"ok": True, "cleared": True}
+    sid = p.get("site_id")
+    if not sid:
+        return {"ok": False, "error": "site_id required"}
+    new = natmod.WATCH.drill(sid, mm_hr=float(p.get("mm_hr", 30)),
+                             hours=int(p.get("hours", 4)))
+    return {"ok": True, "alerts": new}
+
+
+def national_locate(params):
+    p = params or {}
+    return natmod.locate(p.get("q"), p.get("lat"), p.get("lon"))
+
+
+def alerts(after_id=0, limit=100):
+    return {"alerts": storemod.list_national_alerts(after_id, limit)}
+
+
+def alert_ack(alert_id, who):
+    storemod.ack_national_alert(alert_id, who)
+    return {"ok": True}

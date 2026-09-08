@@ -139,3 +139,80 @@ def get_event(event_id):
 
 def backend_name():
     return _backend or ("mysql" if DSN.startswith("mysql://") else "sqlite")
+
+
+# --------------------------------------------------------------------------
+# Generic helpers for the other modules (users, national alerts). Queries are
+# written with '?' placeholders and rewritten for MySQL.
+# --------------------------------------------------------------------------
+def now():
+    return _now()
+
+
+def auto_increment():
+    if _backend is None:
+        _connect()[0].close()
+    return _AUTO[_backend]
+
+
+def run(sql, params=(), fetch=None):
+    """Execute one statement. fetch: None (returns lastrowid), 'one', 'all'."""
+    with _lock:
+        conn, ph = _connect()
+        if ph != "?":
+            sql = sql.replace("?", ph)
+        cur = conn.cursor()
+        cur.execute(sql, tuple(params))
+        if fetch == "one":
+            r = cur.fetchone()
+            out = dict(r) if r else None
+        elif fetch == "all":
+            out = [dict(r) for r in cur.fetchall()]
+        else:
+            out = cur.lastrowid
+        conn.commit()
+        conn.close()
+        return out
+
+
+def init_national():
+    auto = auto_increment()
+    run(f"""CREATE TABLE IF NOT EXISTS national_alerts (
+        id {auto},
+        created_at VARCHAR(40),
+        site_id VARCHAR(40),
+        name VARCHAR(80),
+        state VARCHAR(60),
+        district VARCHAR(60),
+        band VARCHAR(10),
+        hazard VARCHAR(40),
+        score REAL,
+        time_to_act_h REAL,
+        pop INTEGER,
+        lat REAL,
+        lon REAL,
+        text VARCHAR(500),
+        drill INTEGER,
+        ack INTEGER DEFAULT 0,
+        ack_by VARCHAR(80)
+    )""")
+
+
+def add_national_alert(a):
+    return run(
+        "INSERT INTO national_alerts (created_at, site_id, name, state, district, "
+        "band, hazard, score, time_to_act_h, pop, lat, lon, text, drill, ack) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,0)",
+        (_now(), a["site_id"], a["name"], a["state"], a["district"], a["band"],
+         a["hazard"], a["score"], a.get("time_to_act_h"), a.get("pop", 0),
+         a.get("lat"), a.get("lon"), a["text"], 1 if a.get("drill") else 0))
+
+
+def list_national_alerts(after_id=0, limit=100):
+    return run("SELECT * FROM national_alerts WHERE id>? ORDER BY id DESC LIMIT " + str(int(limit)),
+               (int(after_id),), fetch="all")
+
+
+def ack_national_alert(alert_id, who):
+    run("UPDATE national_alerts SET ack=1, ack_by=? WHERE id=?", (who, int(alert_id)))
+    return True

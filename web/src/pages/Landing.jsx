@@ -12,6 +12,7 @@ const STATS = [
 ]
 
 const FEATURES = [
+  ['f0t', 'f0d'],
   ['f1t', 'f1d'],
   ['f2t', 'f2d'],
   ['f3t', 'f3d'],
@@ -34,11 +35,12 @@ export default function Landing() {
 
       <section className="hero">
         <div className="hero-in">
-          <span className="eyebrow">{t('eyebrow')}</span>
-          <h1>{t('hero_h1a')}<br />{t('hero_h1b')}</h1>
-          <p>{t('hero_p')}<b>{t('hero_pb')}</b>{t('hero_pe')}</p>
+          <span className="eyebrow">{t('eyebrow2')}</span>
+          <h1>{t('hero2_h1a')}<br />{t('hero2_h1b')}</h1>
+          <p>{t('hero2_p')}<b>{t('hero2_pb')}</b>{t('hero2_pe')}</p>
           <div className="hero-cta">
             <Link className="btn-primary" to="/login">{t('enter_console')}</Link>
+            <Link className="btn-ghost" to="/signup">{t('ll_create')}</Link>
             <a className="btn-ghost" href="#how">{t('how_it_works')}</a>
           </div>
         </div>
