@@ -3,7 +3,7 @@ import { bandColor, api } from '../api.js'
 
 function Row({ w }) {
   return (
-    <tr>
+    <tr className={w.settlement === 'Kedarnath' ? 'hi' : ''}>
       <td>{w.settlement}</td>
       <td><span className="pill" style={{ '--c': bandColor(w.alert) }}>{w.alert}</span></td>
       <td>{w.peak_discharge_m3s}</td>

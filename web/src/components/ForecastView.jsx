@@ -3,26 +3,48 @@ import { api, bandColor } from '../api.js'
 import ValleyMap from './ValleyMap.jsx'
 import Hydrograph from './Hydrograph.jsx'
 
+// One-click demo scenarios: [label, rain mm, duration min, centre, soil %].
+const PRESETS = [
+  ['2013-style cloudburst', 325, 360, 'Kedarnath', 80],
+  ['Heavy monsoon burst', 150, 90, 'Gaurikund', 70],
+  ['Localized storm, Sonprayag', 120, 60, 'Sonprayag', 50],
+]
+
 export default function ForecastView({ domain, settlements }) {
-  const [rain, setRain] = useState(150)
-  const [dur, setDur] = useState(60)
+  const [rain, setRain] = useState(325)
+  const [dur, setDur] = useState(360)
   const [centre, setCentre] = useState('Kedarnath')
-  const [soil, setSoil] = useState(70)
+  const [soil, setSoil] = useState(80)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [res, setRes] = useState(null)
   const [sel, setSel] = useState(null)
   const [cap, setCap] = useState(null)
 
+  const byName = Object.fromEntries(settlements.map(s => [s.name, s]))
   const warnings = res
     ? Object.fromEntries(res.settlements.map(w => [w.settlement, w])) : null
 
-  async function run() {
+  // storm footprint for the map: the centre settlement (or valley head)
+  const cs = centre && byName[centre]
+  const storm = res
+    ? {
+      lat: cs ? cs.lat : domain.lat_top,
+      lon: cs ? cs.lon : (domain.lon_left + domain.lon_right) / 2,
+      radius_km: 10,
+    } : null
+
+  async function run(p) {
+    let body
+    if (p) {
+      setRain(p[1]); setDur(p[2]); setCentre(p[3]); setSoil(p[4])
+      body = { total_mm: p[1], duration_min: p[2], centre: p[3], soil_moisture: p[4] / 100 }
+    } else {
+      body = { total_mm: rain, duration_min: dur, centre, soil_moisture: soil / 100 }
+    }
     setBusy(true); setStatus('Routing the valley…'); setCap(null)
     const t0 = performance.now()
-    const r = await api.run({
-      total_mm: rain, duration_min: dur, centre, soil_moisture: soil / 100,
-    })
+    const r = await api.run(body)
     setRes(r)
     setSel(r.settlements[0].settlement)
     setStatus(`Done in ${Math.round(performance.now() - t0)} ms · ${r.scenario.label}`)
@@ -32,8 +54,7 @@ export default function ForecastView({ domain, settlements }) {
   async function showCap() {
     if (cap) { setCap(null); return }
     const w = res.settlements.find(x => x.settlement === sel)
-    const xml = await api.cap({ ...w, scenario_label: res.scenario.label })
-    setCap(xml)
+    setCap(await api.cap({ ...w, scenario_label: res.scenario.label }))
   }
 
   const selW = res && res.settlements.find(x => x.settlement === sel)
@@ -43,9 +64,17 @@ export default function ForecastView({ domain, settlements }) {
   return (
     <div className="wrap">
       <aside className="controls">
-        <h2>Storm scenario</h2>
+        <h2>Quick scenarios</h2>
+        <div className="presets">
+          {PRESETS.map(p => (
+            <button key={p[0]} className="chip" disabled={busy}
+              onClick={() => run(p)}>{p[0]}</button>
+          ))}
+        </div>
+
+        <h2 style={{ marginTop: 22 }}>Custom storm</h2>
         <label>Rain at centre <span className="val">{rain} mm</span></label>
-        <input type="range" min="20" max="350" step="10" value={rain}
+        <input type="range" min="20" max="400" step="5" value={rain}
           onChange={e => setRain(+e.target.value)} />
         <label>Over <span className="val">{dur} min</span></label>
         <input type="range" min="20" max="720" step="10" value={dur}
@@ -58,11 +87,22 @@ export default function ForecastView({ domain, settlements }) {
         <label>Soil already wet <span className="val">{soil}%</span></label>
         <input type="range" min="0" max="100" step="5" value={soil}
           onChange={e => setSoil(+e.target.value)} />
-        <button className="btn" onClick={run} disabled={busy}>Run forecast</button>
+        <button className="btn" onClick={() => run(null)} disabled={busy}>
+          {busy ? 'Running…' : 'Run forecast'}
+        </button>
         <p className="muted" style={{ marginTop: 16 }}>{status}</p>
       </aside>
 
       <main>
+        {!res && (
+          <div className="explain" style={{ marginBottom: 18 }}>
+            <h3>How much water is coming, where, and in how many minutes</h3>
+            <p>Pick a quick scenario or set a custom storm, then run it. Tarang routes
+              the rainfall down the valley and returns a per-settlement alert, peak
+              discharge, and lead time — the minutes a village would have to act.</p>
+          </div>
+        )}
+
         <div className={'banner ' + worst}>
           <span>{res
             ? (worst === 'GREEN'
@@ -73,7 +113,7 @@ export default function ForecastView({ domain, settlements }) {
         </div>
 
         <ValleyMap domain={domain} settlements={settlements}
-          warnings={warnings} selected={sel} onSelect={setSel} />
+          warnings={warnings} storm={storm} selected={sel} onSelect={setSel} />
 
         {res && (
           <div className="cards">

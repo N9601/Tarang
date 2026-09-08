@@ -48,7 +48,7 @@ export default function GlofView({ settlements }) {
               <th>Distance km</th><th>Lead min</th></tr></thead>
             <tbody>
               {d.settlements.map(w => (
-                <tr key={w.settlement}>
+                <tr key={w.settlement} className={w.distance_km == null ? 'hi' : ''}>
                   <td>{w.settlement}{w.distance_km == null ? ' (source)' : ''}</td>
                   <td><span className="pill" style={{ '--c': bandColor(w.alert) }}>{w.alert}</span></td>
                   <td>{w.peak_discharge_m3s}</td>

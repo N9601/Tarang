@@ -1,14 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { bandColor } from '../api.js'
 
+const LEGEND = [
+  ['RED', 'severe'], ['ORANGE', 'significant'],
+  ['YELLOW', 'minor'], ['GREEN', 'none'],
+]
+
 // The valley hillshade with one marker per settlement, positioned by lat/lon.
-// `warnings` (name -> {alert, lead_time_min}) colours them; Play animates the
-// wave by lighting each at its own lead time.
-export default function ValleyMap({ domain, settlements, warnings, selected, onSelect }) {
+// `warnings` (name -> warning) colours them; `storm` {lat,lon,radius_km} draws
+// the storm footprint; Play animates the wave by lighting each at its lead time.
+export default function ValleyMap({ domain, settlements, warnings, storm, selected, onSelect }) {
   const [lit, setLit] = useState({})
   const timers = useRef([])
 
-  // colour immediately when a forecast arrives
   useEffect(() => {
     if (!warnings) { setLit({}); return }
     const m = {}
@@ -34,12 +38,30 @@ export default function ValleyMap({ domain, settlements, warnings, selected, onS
     })
   }
 
+  // storm footprint: a soft circle sized from radius_km against the DEM span
+  let stormStyle = null
+  if (storm && storm.lat != null) {
+    const p = pct(storm.lat, storm.lon)
+    const spanKm = (domain.lat_top - domain.lat_bottom) * 111
+    const dPct = (storm.radius_km * 2 / spanKm) * 100
+    stormStyle = {
+      left: p.x + '%', top: p.y + '%',
+      width: dPct + '%', paddingBottom: dPct + '%',
+    }
+  }
+
   return (
     <div className="mapwrap">
       <img src="/terrain.png" alt="Mandakini valley terrain" />
+      {stormStyle && <div className="storm" style={stormStyle} />}
       {warnings && (
         <div className="maptools"><button onClick={play}>▶ Play wave</button></div>
       )}
+      <div className="legend">
+        {LEGEND.map(([b, t]) => (
+          <span key={b}><i style={{ background: bandColor(b) }} />{t}</span>
+        ))}
+      </div>
       <div className="markers">
         {settlements.map(s => {
           const p = pct(s.lat, s.lon)

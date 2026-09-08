@@ -93,3 +93,25 @@ table.grid td{font-variant-numeric:tabular-nums}
 .verdict b{color:var(--ink)}
 .section-h{font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;
   margin:20px 0 6px}
+
+/* --- demo-finishing additions --- */
+.presets{display:flex;flex-direction:column;gap:8px}
+.chip{text-align:left;background:#0e1218;border:1px solid var(--line);color:var(--ink);
+  padding:9px 12px;border-radius:8px;font-size:13px}
+.chip:hover:not(:disabled){border-color:var(--accent);color:#fff}
+
+.storm{position:absolute;transform:translate(-50%,-50%);border-radius:50%;
+  pointer-events:none;background:radial-gradient(circle,
+  rgba(74,144,217,.42) 0%, rgba(74,144,217,.15) 45%, rgba(74,144,217,0) 70%);
+  border:1px dashed rgba(120,180,255,.5);z-index:1}
+
+.legend{position:absolute;left:10px;bottom:10px;display:flex;gap:12px;
+  background:#000a;padding:6px 10px;border-radius:8px;font-size:11px;color:#dfe5ee}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+
+table.grid tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent);
+  font-weight:600}
+
+.foot{border-top:1px solid var(--line);padding:14px 24px;display:flex;
+  justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--ink)}

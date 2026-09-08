@@ -45,6 +45,12 @@ export default function App() {
         <ForecastView domain={domain} settlements={settlements} />}
       {!err && domain && tab === 'hindcast' && <HindcastView />}
       {!err && domain && tab === 'glof' && <GlofView settlements={settlements} />}
+
+      <footer className="foot">
+        <span>Physical hydrology model · open data · works on ungauged valleys</span>
+        <span className="muted">Data: NASA GPM IMERG · open DEM ·
+          methods: SCS-CN, Kirpich, unit hydrograph, infinite-slope · Team Prahari</span>
+      </footer>
     </div>
   )
 }
