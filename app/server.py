@@ -83,6 +83,21 @@ def sim_reset():
     return jsonify(svc.sim_reset())
 
 
+@app.route("/api/sim/finish", methods=["POST"])
+def sim_finish():
+    return jsonify(svc.sim_finish())
+
+
+@app.route("/api/history")
+def history():
+    return jsonify(svc.history())
+
+
+@app.route("/api/history/<int:eid>")
+def history_detail(eid):
+    return jsonify(svc.history_detail(eid))
+
+
 # ---- static: the built React app, terrain image, fallback --------------
 @app.route("/terrain.png")
 def terrain():

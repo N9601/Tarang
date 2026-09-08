@@ -23,3 +23,6 @@ app/static/terrain.png
 # node / vite
 web/node_modules/
 .vercel/
+
+# runtime database
+data/tarang.db

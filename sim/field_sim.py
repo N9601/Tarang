@@ -65,7 +65,8 @@ def main():
               f"({len(batch['stations'])} stations reporting)")
         time.sleep(args.speed)
 
-    print("\nEvent complete. Alerts and the full forecast are on the Live console.")
+    post(args.url, "/api/sim/finish", {})       # record the event to the audit trail
+    print("\nEvent complete. Alerts logged to history; forecast on the Live console.")
 
 
 if __name__ == "__main__":

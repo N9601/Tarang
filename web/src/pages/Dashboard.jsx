@@ -7,12 +7,14 @@ import ForecastView from '../components/ForecastView.jsx'
 import HindcastView from '../components/HindcastView.jsx'
 import GlofView from '../components/GlofView.jsx'
 import LiveView from '../components/LiveView.jsx'
+import HistoryView from '../components/HistoryView.jsx'
 
 const TABS = [
   ['forecast', 'Forecast'],
   ['live', 'Live Monitor'],
   ['hindcast', '2013 Hindcast'],
   ['glof', 'Lake Burst'],
+  ['history', 'History'],
 ]
 
 export default function Dashboard() {
@@ -61,6 +63,7 @@ export default function Dashboard() {
         <LiveView domain={domain} settlements={settlements} />}
       {!err && domain && tab === 'hindcast' && <HindcastView />}
       {!err && domain && tab === 'glof' && <GlofView settlements={settlements} />}
+      {!err && domain && tab === 'history' && <HistoryView />}
 
       <footer className="foot">
         <span>Physical hydrology model · open data · works on ungauged valleys</span>

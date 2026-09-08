@@ -164,6 +164,13 @@ def run_in_process(eng, settlements, centre="Kedarnath", speed=0.6):
             STATE.ingest(batch, eng)
             time.sleep(speed)
         STATE.finish()
+        # persist the completed event to the audit trail
+        try:
+            import store
+            if STATE.snapshot()["alerts"]:
+                store.record_event(STATE.snapshot(), source="simulation")
+        except Exception:
+            pass
 
     global _keep_running
     _keep_running = True

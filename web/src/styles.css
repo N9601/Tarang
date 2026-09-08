@@ -230,3 +230,11 @@ table.grid tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent);
 .stn-v{font-size:22px;font-weight:600;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .stn-v small{font-size:12px;color:var(--dim);font-weight:400}
 .spark{display:block}
+
+/* ===================== history / audit ===================== */
+.evt{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.evt-h{display:flex;align-items:center;gap:12px;padding:12px 15px;cursor:pointer}
+.evt-h b{font-size:14px}
+.evt-h .evt-time{margin-left:auto}
+.evt-h .chev{color:var(--dim)}
+.evt-body{padding:6px 15px 14px;border-top:1px solid var(--line)}

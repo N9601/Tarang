@@ -123,3 +123,25 @@ def sim_reset():
     livemod.stop_in_process()
     livemod.STATE.reset()
     return {"ok": True}
+
+
+# ---- persistence / audit history ----------------------------------------
+import store as storemod   # noqa: E402
+storemod.init_db()
+
+
+def history():
+    return {"backend": storemod.backend_name(), "events": storemod.list_events()}
+
+
+def history_detail(event_id):
+    return storemod.get_event(int(event_id))
+
+
+def sim_finish():
+    """Record the current live event to the audit trail (used by the HTTP sim)."""
+    snap = livemod.STATE.snapshot()
+    livemod.STATE.finish()
+    if snap["alerts"]:
+        storemod.record_event(snap, source="field-stream")
+    return {"ok": True, "recorded": bool(snap["alerts"])}
