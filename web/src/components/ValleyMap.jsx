@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, useMap } from 'react-leaflet'
+import { MapContainer, TileLayer, CircleMarker, Circle, Tooltip, Polyline, ImageOverlay, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { bandColor } from '../api.js'
 import { useLang } from '../i18n.jsx'
@@ -17,8 +17,10 @@ function Fit({ bounds }) {
 }
 
 // Interactive valley map: satellite imagery, settlements as band-coloured
-// markers, the storm footprint, and a wave animation. Same props as before.
-export default function ValleyMap({ domain, settlements, warnings, storm, selected, onSelect }) {
+// markers, the storm footprint, evacuation routes, flood-extent overlay, and
+// the wave animation.
+export default function ValleyMap({ domain, settlements, warnings, storm,
+  routes, overlayUrl, selected, onSelect }) {
   const { t } = useLang()
   const [lit, setLit] = useState({})
   const [base, setBase] = useState('sat')
@@ -60,6 +62,24 @@ export default function ValleyMap({ domain, settlements, warnings, storm, select
           <Circle center={[storm.lat, storm.lon]} radius={storm.radius_km * 1000}
             pathOptions={{ color: '#7fb8ff', weight: 1, dashArray: '5',
               fillColor: '#4a90d9', fillOpacity: 0.12 }} />}
+        {overlayUrl &&
+          <ImageOverlay url={overlayUrl} opacity={0.85}
+            bounds={[[domain.lat_bottom, domain.lon_left],
+                     [domain.lat_top, domain.lon_right]]} />}
+        {routes && Object.values(routes).map(rt => (
+          <React.Fragment key={rt.settlement}>
+            <Polyline positions={rt.route}
+              pathOptions={{ color: '#0e7a3d', weight: 3.5, dashArray: '7 5',
+                opacity: 0.95 }} />
+            <CircleMarker center={rt.safe} radius={6}
+              pathOptions={{ color: '#fff', weight: 2, fillColor: '#0e7a3d',
+                fillOpacity: 1 }}>
+              <Tooltip direction="top" offset={[0, -6]}>
+                <b>{t('safe_zone')}</b> · {rt.settlement} · {rt.eta_min} min · +{rt.climb_m} m
+              </Tooltip>
+            </CircleMarker>
+          </React.Fragment>
+        ))}
         {settlements.map(s => {
           const w = warnings && warnings[s.name]
           const band = w ? w.alert : null

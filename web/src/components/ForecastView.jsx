@@ -25,6 +25,10 @@ export default function ForecastView({ domain, settlements }) {
   const [copied, setCopied] = useState(false)
   const [dispatch, setDispatch] = useState(null)
   const [reportBusy, setReportBusy] = useState(false)
+  const [evacRoutes, setEvacRoutes] = useState(null)
+  const [showEvac, setShowEvac] = useState(false)
+  const [showExtent, setShowExtent] = useState(false)
+  const [lastBody, setLastBody] = useState(null)
 
   const byName = Object.fromEntries(settlements.map(s => [s.name, s]))
   const popByName = Object.fromEntries(settlements.map(s => [s.name, s.population || 0]))
@@ -48,6 +52,7 @@ export default function ForecastView({ domain, settlements }) {
       body = { total_mm: rain, duration_min: dur, centre, soil_moisture: soil / 100 }
     }
     setBusy(true); setStatus('Routing the valley…'); setCap(null)
+    setLastBody(body)
     const t0 = performance.now()
     try {
       const r = await api.run(body)
@@ -92,6 +97,43 @@ export default function ForecastView({ domain, settlements }) {
     const w = res.settlements.find(x => x.settlement === sel)
     setDispatch(await api.dispatch({ settlement: sel, alert: w.alert }))
   }
+
+  async function toggleEvac() {
+    if (!showEvac && !evacRoutes) {
+      try {
+        const d = await (await fetch('/api/evacuate')).json()
+        setEvacRoutes(d.routes)
+      } catch { return }
+    }
+    setShowEvac(!showEvac)
+  }
+
+  // evacuation verdict against the current lead time
+  function verdict(name) {
+    const rt = evacRoutes && evacRoutes[name]
+    const w = warnings && warnings[name]
+    if (!rt || !w || w.peak_discharge_m3s <= 0) return null
+    const eta = rt.eta_min, lead = w.lead_time_min
+    const v = eta * 1.5 <= lead ? 'feasible' : (eta <= lead ? 'tight' : 'not_feasible')
+    const col = v === 'feasible' ? 'var(--green)' : (v === 'tight' ? 'var(--orange)' : 'var(--red)')
+    return { eta, v, col }
+  }
+
+  // flood-extent overlay for the LAST run scenario (GET so Leaflet loads it)
+  const overlayUrl = (showExtent && lastBody)
+    ? '/api/inundation.png?' + new URLSearchParams({
+      total_mm: lastBody.total_mm, duration_min: lastBody.duration_min,
+      centre: lastBody.centre || '', soil_moisture: lastBody.soil_moisture,
+    }).toString()
+    : null
+
+  // draw routes only for at-risk settlements (plus the selected one)
+  const shownRoutes = (showEvac && evacRoutes && warnings)
+    ? Object.fromEntries(Object.entries(evacRoutes).filter(([name]) => {
+      const w = warnings[name]
+      return name === sel || (w && ['RED', 'ORANGE'].includes(w.alert))
+    }))
+    : null
 
   const selW = res && res.settlements.find(x => x.settlement === sel)
   const worst = res ? res.worst : 'GREEN'
@@ -161,8 +203,18 @@ export default function ForecastView({ domain, settlements }) {
           </div>
         )}
 
+        {res && (
+          <div className="layerbar">
+            <button className={'lchip' + (showEvac ? ' on' : '')}
+              onClick={toggleEvac}>{t('evac_btn')}</button>
+            <button className={'lchip' + (showExtent ? ' on' : '')}
+              onClick={() => setShowExtent(!showExtent)}>{t('extent_btn')}</button>
+          </div>
+        )}
+
         <ValleyMap domain={domain} settlements={settlements}
-          warnings={warnings} storm={storm} selected={sel} onSelect={setSel} />
+          warnings={warnings} storm={storm} routes={shownRoutes}
+          overlayUrl={overlayUrl} selected={sel} onSelect={setSel} />
 
         {res && (
           <div className="cards">
@@ -177,6 +229,13 @@ export default function ForecastView({ domain, settlements }) {
                 <div className="row"><span>{t('lead')}</span><b>{fmt(s.lead_time_min)} min</b></div>
                 <div className="row"><span>{t('catchment')}</span><b>{s.catchment_km2} km²</b></div>
                 <div className="row"><span>{t('unstable')}</span><b>{s.landslide_unstable_slope_pct}%</b></div>
+                {showEvac && (() => {
+                  const v = verdict(s.settlement)
+                  return v ? (
+                    <div className="row evrow"><span>{t('evac')} · {v.eta} min</span>
+                      <b style={{ color: v.col }}>{t(v.v)}</b></div>
+                  ) : null
+                })()}
               </div>
             ))}
           </div>

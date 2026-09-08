@@ -113,6 +113,23 @@ def dispatch():
     return jsonify(d)
 
 
+@app.route("/api/evacuate")
+def evacuate():
+    return jsonify(svc.evacuation())
+
+
+@app.route("/api/inundation.png")
+def inundation():
+    # GET with query params so Leaflet can use it directly as an image URL
+    params = {
+        "total_mm": request.args.get("total_mm", 100),
+        "duration_min": request.args.get("duration_min", 60),
+        "centre": request.args.get("centre") or None,
+        "soil_moisture": request.args.get("soil_moisture", 0.5),
+    }
+    return Response(svc.inundation_png(params), mimetype="image/png")
+
+
 # ---- map tiles: a local caching proxy -----------------------------------
 # Serves tiles from disk; on a miss it fetches from the upstream once and
 # caches, so after one online pass (or scripts/fetch_tiles.py) the map is

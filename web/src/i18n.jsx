@@ -48,6 +48,9 @@ const STR = {
     run_hindcast: 'Run the 2013 hindcast',
     glof_h: 'Glacial-lake-burst trigger — catching what rainfall misses',
     run_glof: 'Trigger the lake burst', burst_src: 'Burst source',
+    evac_btn: 'Evacuation routes', extent_btn: 'Flood extent',
+    evac: 'Evacuation', feasible: 'FEASIBLE', tight: 'TIGHT',
+    not_feasible: 'NOT FEASIBLE', safe_zone: 'safe zone',
   },
   hi: {
     strip_left: 'राज्य एवं जिला आपदा प्रबंधन प्राधिकरणों हेतु पूर्व-चेतावनी पहल',
@@ -93,6 +96,9 @@ const STR = {
     run_hindcast: '2013 पुनरावलोकन चलाएँ',
     glof_h: 'हिमनद-झील विस्फोट ट्रिगर — जो वर्षा मॉडल से छूट जाता है',
     run_glof: 'झील विस्फोट ट्रिगर करें', burst_src: 'विस्फोट स्रोत',
+    evac_btn: 'निकासी मार्ग', extent_btn: 'बाढ़ विस्तार',
+    evac: 'निकासी', feasible: 'संभव', tight: 'सीमित समय',
+    not_feasible: 'संभव नहीं', safe_zone: 'सुरक्षित क्षेत्र',
   },
 }
 

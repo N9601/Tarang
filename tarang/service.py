@@ -183,3 +183,26 @@ def dispatch(params):
                     f"immediately, away from the river. - District Disaster Cell"),
         "simulated": True,
     }
+
+
+# ---- evacuation routing + inundation extent ------------------------------
+import evacuate as evac   # noqa: E402
+import inundate as inun   # noqa: E402
+
+_EVAC_CACHE = None
+
+
+def evacuation():
+    """Terrain-only, so computed once and cached for the process lifetime."""
+    global _EVAC_CACHE
+    if _EVAC_CACHE is None:
+        eng = engine()
+        _EVAC_CACHE = evac.routes_for(eng.dom, eng.settlements)
+    return {"routes": _EVAC_CACHE}
+
+
+def inundation_png(params):
+    """Run the scenario and render its flood extent as a PNG overlay."""
+    eng = engine()
+    res = run(params)
+    return inun.overlay_png(eng.dom, eng.settlements, res["settlements"])
