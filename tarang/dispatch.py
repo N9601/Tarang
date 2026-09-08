@@ -166,9 +166,10 @@ def build_messages(site, sent_by="Tarang watch"):
     area = ", ".join(parts)
     brief = (
         f"TARANG {site.get('band')} {HAZ_LABEL.get(haz, haz).upper()} ALERT: {area}. "
-        f"Worst 24 h rain {site.get('worst_24h', 0)} mm (observed {site.get('rain_24h', 0)} mm, "
-        f"forecast next 24 h {site.get('fc_24h', 0)} mm); soil moisture {site.get('soil', '-')}. "
-        f"Time to act: {when}. Population about {site.get('pop', 0):,}. "
+        + (f"Worst 24 h rain {site.get('worst_24h')} mm (observed {site.get('rain_24h')} mm, "
+           f"forecast next 24 h {site.get('fc_24h')} mm); soil moisture {site.get('soil')}. "
+           if site.get("worst_24h") is not None else "Raised by the live watch. ")
+        + f"Time to act: {when}. Population about {site.get('pop') or 0:,}. "
         f"Requested: activate DEOC, alert police control room and SDRF, pre-position NDRF ({'; '.join(cmod.ndrf_for(site.get('state', ''))) or 'regional Bn'}), "
         f"warn riverside and slope settlements. Issued by {sent_by}."
         + (" DRILL." if site.get("drill") else "")
