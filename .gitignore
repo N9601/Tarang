@@ -26,3 +26,6 @@ web/node_modules/
 
 # runtime database
 data/tarang.db
+
+# offline tile cache (re-fetch with scripts/fetch_tiles.py)
+data/tiles/

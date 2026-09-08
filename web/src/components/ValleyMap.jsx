@@ -41,11 +41,13 @@ export default function ValleyMap({ domain, settlements, warnings, storm, select
       (w.lead_time_min / maxLead) * 4000)))
   }
 
+  // Tiles come from the local caching proxy (/tiles/...), so after one online
+  // pass (or scripts/fetch_tiles.py) the map works fully offline.
   const tiles = base === 'sat'
-    ? { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        attr: 'Imagery &copy; Esri', max: 18 }
-    : { url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-        attr: 'Map &copy; OpenTopoMap (CC-BY-SA)', max: 17 }
+    ? { url: '/tiles/sat/{z}/{x}/{y}',
+        attr: 'Sentinel-2 cloudless by EOX (CC-BY 4.0)', max: 14 }
+    : { url: '/tiles/topo/{z}/{x}/{y}',
+        attr: 'Map © OpenTopoMap (CC-BY-SA)', max: 14 }
 
   return (
     <div className="mapwrap-lf">

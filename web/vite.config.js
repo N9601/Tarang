@@ -9,6 +9,7 @@ export default defineConfig({
     proxy: {
       '/api': 'http://127.0.0.1:8081',
       '/terrain.png': 'http://127.0.0.1:8081',
+      '/tiles': 'http://127.0.0.1:8081',
     },
   },
 })

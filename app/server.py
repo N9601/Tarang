@@ -113,6 +113,42 @@ def dispatch():
     return jsonify(d)
 
 
+# ---- map tiles: a local caching proxy -----------------------------------
+# Serves tiles from disk; on a miss it fetches from the upstream once and
+# caches, so after one online pass (or scripts/fetch_tiles.py) the map is
+# fully offline. Satellite is Sentinel-2 cloudless by EOX (CC-BY 4.0), which
+# permits this kind of caching with attribution; terrain is OpenTopoMap.
+TILES_DIR = os.path.join(ROOT, "data", "tiles")
+TILE_UPSTREAM = {
+    "sat": ("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857"
+            "/default/g/{z}/{y}/{x}.jpg", "jpg", "image/jpeg"),
+    "topo": ("https://a.tile.opentopomap.org/{z}/{x}/{y}.png", "png", "image/png"),
+}
+
+
+@app.route("/tiles/<layer>/<int:z>/<int:x>/<int:y>")
+def tile(layer, z, x, y):
+    if layer not in TILE_UPSTREAM:
+        return Response("unknown layer", status=404)
+    url_t, ext, mime = TILE_UPSTREAM[layer]
+    path = os.path.join(TILES_DIR, layer, str(z), str(x), f"{y}.{ext}")
+    if not os.path.exists(path):
+        import urllib.request
+        try:
+            req = urllib.request.Request(
+                url_t.format(z=z, x=x, y=y),
+                headers={"User-Agent": "Tarang/1.0 (SIH26192 prototype)"})
+            with urllib.request.urlopen(req, timeout=12) as r:
+                data = r.read()
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(data)
+        except Exception:
+            return Response("tile unavailable", status=404)
+    return send_from_directory(os.path.dirname(path), os.path.basename(path),
+                               mimetype=mime, max_age=86400)
+
+
 # ---- static: the built React app, terrain image, fallback --------------
 @app.route("/terrain.png")
 def terrain():
