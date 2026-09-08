@@ -14,10 +14,10 @@ export default function Hydrograph({ w }) {
     const qmax = Math.max(...q, 1)
     const x = i => pad + (i / (n - 1)) * (W - 2 * pad)
     const y = v => H - pad - (v / qmax) * (H - 2 * pad)
-    ctx.strokeStyle = '#333a47'; ctx.lineWidth = 1; ctx.beginPath()
+    ctx.strokeStyle = '#c8d0dc'; ctx.lineWidth = 1; ctx.beginPath()
     ctx.moveTo(pad, H - pad); ctx.lineTo(W - pad, H - pad)
     ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.stroke()
-    ctx.fillStyle = '#8b93a3'; ctx.font = '11px system-ui'
+    ctx.fillStyle = '#5c6879'; ctx.font = '11px system-ui'
     ctx.fillText(qmax.toFixed(0) + ' m³/s', 4, pad + 4)
     ctx.fillText('0', pad - 12, H - pad + 4)
     ctx.fillText((n * dt / 60).toFixed(0) + ' h', W - pad - 14, H - pad + 16)

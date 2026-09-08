@@ -1,22 +1,15 @@
 import React from 'react'
 
-// Tarang's own emblem: a wave cresting over a mountain ridge inside a shield.
-// Deliberately NOT any real government emblem - this is the product's identity.
-export default function Logo({ size = 34 }) {
+// Minimal 2D mark: a flat rounded tile with a single clean wave (tarang = wave).
+// No gradients, no shield - one accent colour, reads at any size.
+export default function Logo({ size = 32 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-label="Tarang" role="img">
-      <defs>
-        <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a90d9" />
-          <stop offset="1" stopColor="#1f4e86" />
-        </linearGradient>
-      </defs>
-      <path d="M24 2 L44 9 V24 C44 36 35 44 24 46 C13 44 4 36 4 24 V9 Z"
-        fill="url(#tg)" stroke="#7fb0e6" strokeWidth="1.2" />
-      <path d="M9 30 L19 20 L27 27 L39 15" fill="none" stroke="#fff"
-        strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" opacity="0.95" />
-      <path d="M9 37 C15 33 19 33 24 36 C29 39 33 39 39 35" fill="none"
-        stroke="#bfe0ff" strokeWidth="2.2" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label="Tarang">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="#4a90d9" />
+      <path d="M5 20 C9 20 9 13 13 13 C17 13 17 20 21 20 C24 20 24 15.5 27 15.5"
+            fill="none" stroke="#fff" strokeWidth="2.4"
+            strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="16" cy="9" r="1.7" fill="#fff" />
     </svg>
   )
 }
