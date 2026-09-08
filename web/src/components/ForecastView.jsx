@@ -51,14 +51,14 @@ export default function ForecastView({ domain, settlements }) {
     } else {
       body = { total_mm: rain, duration_min: dur, centre, soil_moisture: soil / 100 }
     }
-    setBusy(true); setStatus('Routing the valley…'); setCap(null)
+    setBusy(true); setStatus(t('routing_status')); setCap(null)
     setLastBody(body)
     const t0 = performance.now()
     try {
       const r = await api.run(body)
       setRes(r)
       setSel(r.settlements[0].settlement)
-      setStatus(`Done in ${Math.round(performance.now() - t0)} ms · ${r.scenario.label}`)
+      setStatus(t('done_status', Math.round(performance.now() - t0), r.scenario.label))
     } catch (e) {
       setStatus('Error: ' + e)
     }
@@ -178,10 +178,8 @@ export default function ForecastView({ domain, settlements }) {
       <main>
         {!res && (
           <div className="explain" style={{ marginBottom: 18 }}>
-            <h3>How much water is coming, where, and in how many minutes</h3>
-            <p>Pick a quick scenario or set a custom storm, then run it. Tarang routes
-              the rainfall down the valley and returns a per-settlement alert, peak
-              discharge, and lead time — the minutes a village would have to act.</p>
+            <h3>{t('fc_h')}</h3>
+            <p>{t('fc_p')}</p>
           </div>
         )}
 
@@ -259,11 +257,11 @@ export default function ForecastView({ domain, settlements }) {
                 <div className="dispatch">
                   <div className="dispatch-h">
                     <span className="pill" style={{ '--c': bandColor(dispatch.band) }}>{dispatch.band}</span>
-                    <b>Alert dispatched — {dispatch.settlement}</b>
-                    <span className="sim">SIMULATED</span>
+                    <b>{t('disp_done', dispatch.settlement)}</b>
+                    <span className="sim">{t('sim_tag')}</span>
                   </div>
-                  <p><b>{fmt(dispatch.recipients)}</b> residents reached
-                    (of {fmt(dispatch.population)}) via {dispatch.channels.join(', ')}.</p>
+                  <p>{t('disp_reached', fmt(dispatch.recipients), fmt(dispatch.population))}
+                    {dispatch.channels.join(', ')}.</p>
                   <p className="msg">“{dispatch.message}”</p>
                 </div>
               )}

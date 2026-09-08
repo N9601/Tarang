@@ -50,27 +50,27 @@ export default function LiveView({ domain, settlements }) {
     <main>
       <div className="explain" style={{ marginBottom: 16 }}>
         <h3>{t('live_h')}</h3>
-        <p>A separate field-station application streams sensor readings (rain gauges,
-          river-stage and soil-moisture probes) as a storm unfolds. Tarang ingests
-          each batch, re-runs the model, and escalates alerts automatically. Start
-          the built-in simulation, or run <code>python3 sim/field_sim.py</code> in
-          another terminal to stream from the standalone app.</p>
+        <p>{t('live_p')}</p>
+        <p>{t('live_alt')} <code>python3 sim/field_sim.py</code></p>
         <div className="live-ctrl">
           <button className="btn-primary sm" disabled={busy} onClick={() => ctrl('start')}>{t('start_sim')}</button>
+          <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('start_imerg')}
+            title="NASA GPM IMERG Early run (needs Earthdata .netrc + network)">{t('live_imerg_btn')}</button>
           <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('stop')}>{t('pause')}</button>
           <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('reset')}>{t('reset')}</button>
           {st && <span className="live-clock">
             <span className={'dot ' + (st.running ? 'on' : '')} /> {clock(st.clock_min)} ·
-            rain accumulated {st.accum_mm} mm · soil {Math.round(st.soil_moisture * 100)}%
+            {' '}{t('clockline', st.accum_mm, Math.round(st.soil_moisture * 100))}
           </span>}
         </div>
+        {st && st.source_note && <p className="muted" style={{ marginTop: 6 }}>{st.source_note}</p>}
       </div>
 
       <div className={'banner ' + worst}>
         <span>{worst === 'GREEN'
-          ? (st && st.running ? 'Monitoring — no significant flooding yet.' : 'Idle. Start the simulation to stream live telemetry.')
-          : `${worst} — live alert active across the valley.`}</span>
-        <span className="muted">{st && st.alerts.length ? `${st.alerts.length} alerts issued` : ''}</span>
+          ? (st && st.running ? t('live_mon') : t('live_idle'))
+          : t('live_alert', worst)}</span>
+        <span className="muted">{st && st.alerts.length ? t('n_alerts', st.alerts.length) : ''}</span>
       </div>
 
       <div className="live-grid">

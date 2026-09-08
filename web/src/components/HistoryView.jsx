@@ -26,19 +26,16 @@ export default function HistoryView() {
     <main style={{ maxWidth: 980 }}>
       <div className="explain" style={{ marginBottom: 16 }}>
         <h3>{t('history_h')}</h3>
-        <p>Every monitored event and the alerts it issued are recorded, so officials
-          can review what the system warned, for whom, and when — the accountability
-          a real early-warning service needs.</p>
+        <p>{t('hi_p')}</p>
         <div className="live-ctrl">
           <button className="btn-ghost sm" onClick={load}>{t('refresh')}</button>
-          {data && <span className="muted">Storage: <b>{data.backend}</b> ·
-            {' '}{data.events.length} event{data.events.length !== 1 ? 's' : ''} recorded</span>}
+          {data && <span className="muted">{t('storage')}: <b>{data.backend}</b> ·
+            {' '}{t('recorded', data.events.length)}</span>}
         </div>
       </div>
 
       {data && data.events.length === 0 &&
-        <p className="muted">No events yet. Run a simulation on the Live Monitor tab —
-          it will be recorded here when it completes.</p>}
+        <p className="muted">{t('no_events')}</p>}
 
       {data && data.events.map(ev => (
         <div key={ev.id} className="evt">

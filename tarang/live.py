@@ -36,6 +36,7 @@ class LiveState:
             self.worst = "GREEN"
             self.alerts = []              # issued-alert log (escalations)
             self._peak_band = {}          # settlement -> highest band seen
+            self.source_note = ""         # what is feeding this (sim / IMERG / error)
             self.updated = time.time()
 
     # ---- ingest one telemetry batch from the field ---------------------
@@ -107,6 +108,7 @@ class LiveState:
                 "warnings": self.warnings,
                 "alerts": list(reversed(self.alerts)),   # newest first
                 "stations": list(self.stations.values()),
+                "source_note": self.source_note,
             }
 
 
@@ -158,6 +160,8 @@ def run_in_process(eng, settlements, centre="Kedarnath", speed=0.6):
     """One-click demo: step the event and feed STATE directly, in a thread."""
     def worker():
         STATE.reset()
+        with STATE.lock:
+            STATE.source_note = "Source: simulated field-station stream."
         for batch in generate_event(settlements, centre=centre):
             if not _keep_running:
                 break
@@ -183,3 +187,90 @@ _keep_running = False
 def stop_in_process():
     global _keep_running
     _keep_running = False
+
+
+# --------------------------------------------------------------------------
+# Live satellite feed: replay the latest NASA GPM IMERG Early granules as
+# telemetry. Early runs about 4 hours behind real time, so the monitor shows
+# the most recent rainfall the satellite has actually seen over the valley.
+# --------------------------------------------------------------------------
+def run_imerg_live(eng, hours_back=8.0, speed=1.0):
+    """Fetch the freshest IMERG Early window over the domain and stream it
+    through the same ingest path the field simulator uses. Runs in a thread;
+    on any failure (no ~/.netrc, no network) it reports the reason in the
+    monitor's source note instead of raising."""
+    def worker():
+        import datetime as dtmod
+
+        import numpy as np
+
+        import rainfall
+
+        STATE.reset()
+        with STATE.lock:
+            STATE.running = True
+            STATE.source_note = "Fetching NASA GPM IMERG Early granules..."
+
+        m = eng.dom.meta
+        bbox = (m["lat_bottom"], m["lat_top"], m["lon_left"], m["lon_right"])
+        now = dtmod.datetime.utcnow()
+        # Early latency is ~4 h; align the window end to the last half hour
+        end = (now - dtmod.timedelta(hours=4)).replace(
+            minute=0 if now.minute < 30 else 30, second=0, microsecond=0)
+        start = end - dtmod.timedelta(hours=hours_back)
+        try:
+            times, lats, lons, precip = rainfall.fetch_imerg_series(
+                bbox, start, end, verbose=False, run="early")
+        except Exception as e:
+            with STATE.lock:
+                STATE.running = False
+                STATE.source_note = (
+                    f"IMERG Early unavailable ({type(e).__name__}). Needs an "
+                    "Earthdata login in ~/.netrc and network access; the "
+                    "simulator remains available.")
+            return
+
+        precip = np.nan_to_num(precip, nan=0.0)          # [t, lat, lon] mm/hr
+        # storm centre = wettest cell over the whole window
+        total = precip.sum(axis=0)
+        jp, ip = np.unravel_index(int(np.argmax(total)), total.shape)
+        # nearest settlement to the wettest cell becomes the scenario centre
+        clat, clon = float(lats[jp]), float(lons[ip])
+        centre = min(eng.settlements,
+                     key=lambda s: (s.lat - clat) ** 2 + (s.lon - clon) ** 2).name
+
+        with STATE.lock:
+            STATE.source_note = (
+                f"Live satellite: NASA GPM IMERG Early, {len(times)} half-hour "
+                f"granules to {times[-1]:%H:%M} UTC (about 4 h behind real time).")
+
+        for k, frame in enumerate(precip):
+            if not _keep_running:
+                break
+            stations = []
+            for s in eng.settlements:
+                ji = int(np.argmin(np.abs(lats - s.lat)))
+                ii = int(np.argmin(np.abs(lons - s.lon)))
+                stations.append({
+                    "id": f"SAT-{s.name[:4].upper()}", "type": "rain",
+                    "name": s.name, "lat": s.lat, "lon": s.lon,
+                    "value": round(float(frame[ji, ii]), 1),
+                })
+            STATE.ingest({
+                "clock_min": int(k * 30), "dt_min": 30.0, "centre": centre,
+                "soil_moisture": 0.5,
+                "intensity_mm_hr": round(float(frame[jp, ip]), 1),
+                "stations": stations,
+            }, eng)
+            time.sleep(speed)
+        STATE.finish()
+        try:
+            import store
+            if STATE.snapshot()["alerts"]:
+                store.record_event(STATE.snapshot(), source="imerg-early")
+        except Exception:
+            pass
+
+    global _keep_running
+    _keep_running = True
+    threading.Thread(target=worker, daemon=True).start()

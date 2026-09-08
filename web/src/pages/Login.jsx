@@ -41,17 +41,14 @@ export default function Login() {
     <div className="auth">
       <div className="auth-left">
         <div className="brand"><Logo size={34} /><span className="bl"><i>तरंग</i> TARANG</span></div>
-        <h2>Flash-flood &amp; landslide<br />early-warning console</h2>
-        <p>Secure access for authorised disaster-management officials. Sign in to
-          run forecasts, review the valley, and issue alerts.</p>
+        <h2>{t('ll_h1a')}<br />{t('ll_h1b')}</h2>
+        <p>{t('ll_p')}</p>
         <ul className="auth-points">
-          <li>Per-settlement lead time and severity</li>
-          <li>Live and historical scenario analysis</li>
-          <li>SACHET-ready alert messages</li>
+          <li>{t('ll_pt1')}</li>
+          <li>{t('ll_pt2')}</li>
+          <li>{t('ll_pt3')}</li>
         </ul>
-        <div className="auth-badge">
-          Prototype for SIH 2026 · production uses government SSO (NIC Parichay)
-        </div>
+        <div className="auth-badge">{t('ll_badge')}</div>
       </div>
 
       <div className="auth-right">

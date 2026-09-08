@@ -5,17 +5,17 @@ import GovStrip from '../components/GovStrip.jsx'
 import { useLang } from '../i18n.jsx'
 
 const STATS = [
-  ['~5,700', 'lives lost, Kedarnath 2013'],
-  ['700+', 'lives lost, Trishuli 2026'],
-  ['160 min', 'warning Tarang reconstructs for 2013'],
-  ['< 1 s', 'per valley-wide forecast'],
+  ['~5,700', 'st1'],
+  ['700+', 'st2'],
+  ['160 min', 'st3'],
+  ['< 1 s', 'st4'],
 ]
 
 const FEATURES = [
-  ['Rainfall to lead time', 'Turns observed rainfall into per-settlement peak discharge and the minutes until it arrives — routed down the whole valley, not guessed village by village.'],
-  ['Reproduces 2013', 'Fed the real Kedarnath rainfall, it raises a RED alert with about 2.5 hours of lead — an honest hindcast against a known disaster.'],
-  ['Catches lake bursts', 'A glacial-lake-outburst trigger flags the floods rainfall models miss — the exact blind spot behind the 2026 Trishuli disaster.'],
-  ['SACHET-ready alerts', 'Generates standard CAP alert messages, ready for delivery through NDMA SACHET to phones. Deployment is one integration, not a new network.'],
+  ['f1t', 'f1d'],
+  ['f2t', 'f2d'],
+  ['f3t', 'f3d'],
+  ['f4t', 'f4d'],
 ]
 
 export default function Landing() {
@@ -27,7 +27,7 @@ export default function Landing() {
       <header className="lnav">
         <div className="brand"><Logo size={30} /><span className="bl"><i>तरंग</i> TARANG</span></div>
         <div className="lnav-r">
-          <span className="tag">SIH 2026 · SIH26192 · Team Prahari</span>
+          <span className="tag">{t('l_tag')}</span>
           <Link className="btn-primary sm" to="/login">{t('sign_in')}</Link>
         </div>
       </header>
@@ -46,7 +46,7 @@ export default function Landing() {
 
       <section className="statrow">
         {STATS.map(([n, l]) => (
-          <div key={l} className="st"><b>{n}</b><span>{l}</span></div>
+          <div key={l} className="st"><b>{n}</b><span>{t(l)}</span></div>
         ))}
       </section>
 
@@ -56,7 +56,7 @@ export default function Landing() {
           {FEATURES.map(([ft, d], i) => (
             <div key={ft} className="featrow">
               <span className="fnum">{String(i + 1).padStart(2, '0')}</span>
-              <div><h3>{ft}</h3><p>{d}</p></div>
+              <div><h3>{t(ft)}</h3><p>{t(d)}</p></div>
             </div>
           ))}
         </div>
@@ -65,22 +65,19 @@ export default function Landing() {
       <section className="how">
         <h2>{t('how_it_works')}</h2>
         <ol className="steps">
-          <li><b>Read the mountain.</b> An elevation model becomes flow paths and each settlement's catchment.</li>
-          <li><b>Rain to runoff.</b> SCS Curve Number, adjusted for how wet the ground already is.</li>
-          <li><b>Runoff to a flood curve.</b> Time of concentration and a unit hydrograph.</li>
-          <li><b>Route the valley.</b> Each upstream flood is translated downstream with travel-time delay.</li>
-          <li><b>Alert.</b> A severity band, a lead time, and a CAP message ready for SACHET.</li>
+          <li><b>{t('s1b')}</b> {t('s1')}</li>
+          <li><b>{t('s2b')}</b> {t('s2')}</li>
+          <li><b>{t('s3b')}</b> {t('s3')}</li>
+          <li><b>{t('s4b')}</b> {t('s4')}</li>
+          <li><b>{t('s5b')}</b> {t('s5')}</li>
         </ol>
-        <p className="note">Every step is a published, citable method — no black box.
-          Because the model is physical, it works on catchments with no flood record,
-          which is almost all of them.</p>
+        <p className="note">{t('how_note')}</p>
       </section>
 
       <section className="cta-band">
         <div>
-          <h2>Built for the people who issue the warning.</h2>
-          <p>A control-room console for disaster officials, ready to pilot with a
-            state disaster management authority.</p>
+          <h2>{t('cta_h')}</h2>
+          <p>{t('cta_p')}</p>
         </div>
         <Link className="btn-primary" to="/login">{t('sign_in')}</Link>
       </section>
@@ -88,25 +85,21 @@ export default function Landing() {
       <footer className="govfoot">
         <div className="gf-cols">
           <div>
-            <h4>About the initiative</h4>
-            <p>Tarang (तरंग, "wave") is a flash-flood and landslide early-warning
-              system for Himalayan catchments, built for Smart India Hackathon 2026
-              (problem statement SIH26192) by Team Prahari.</p>
+            <h4>{t('gfa_h')}</h4>
+            <p>{t('gfa_p')}</p>
           </div>
           <div>
-            <h4>Data &amp; methods</h4>
-            <p>NASA GPM IMERG rainfall · open elevation models · SCS Curve Number ·
-              Kirpich · unit hydrograph · valley routing · infinite-slope stability.</p>
+            <h4>{t('gfd_h')}</h4>
+            <p>{t('gfd_p')}</p>
           </div>
           <div>
-            <h4>Intended integrations</h4>
-            <p>NDMA SACHET (CAP alert delivery) · IMD rainfall products ·
-              CWC gauge network · state disaster management authorities.</p>
+            <h4>{t('gfi_h')}</h4>
+            <p>{t('gfi_p')}</p>
           </div>
         </div>
         <div className="gf-bar">
-          <span>© Team Prahari, SIH 2026. Content owned by the team.</span>
-          <span>Prototype for evaluation — not an official government system.</span>
+          <span>{t('gfb1')}</span>
+          <span>{t('gfb2')}</span>
         </div>
       </footer>
     </div>

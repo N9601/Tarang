@@ -117,6 +117,14 @@ def sim_start(params=None):
     return {"ok": True, "started": True}
 
 
+def sim_start_imerg(params=None):
+    """Stream the freshest NASA GPM IMERG Early window through the monitor."""
+    livemod.run_imerg_live(engine(),
+                           hours_back=float((params or {}).get("hours", 8)),
+                           speed=float((params or {}).get("speed", 1.0)))
+    return {"ok": True, "started": True, "source": "imerg-early"}
+
+
 def sim_stop():
     livemod.stop_in_process()
     return {"ok": True}

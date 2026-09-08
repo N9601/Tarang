@@ -18,16 +18,9 @@ export default function GlofView({ settlements }) {
     <main style={{ maxWidth: 980 }}>
       <div className="explain">
         <h3>{t('glof_h')}</h3>
-        <p>The 2013 Kedarnath town was destroyed not by rain but by the Chorabari
-          moraine dam bursting at 06:45 on 17 June — a glacial-lake-outburst flood.
-          No rain, so a rainfall model reports GREEN everywhere.</p>
-        <p>The August 2026 Trishuli (Nepal) disaster was the same: a glacier collapse,
-          700+ dead, an early-warning system tuned only for monsoon floods that never
-          fired.</p>
-        <p>Tarang injects the burst as a source term and routes it downstream. The
-          lesson both disasters teach: the source gets almost no warning, but every
-          town downstream gets time — time that went unused because nothing watched
-          the source.</p>
+        <p>{t('gl_p1')}</p>
+        <p>{t('gl_p2')}</p>
+        <p>{t('gl_p3')}</p>
         <label style={{ display: 'inline-block', marginRight: 10 }}>{t('burst_src')}</label>
         <select value={source} onChange={e => setSource(e.target.value)}
           style={{ width: 'auto', display: 'inline-block' }}>
@@ -41,17 +34,14 @@ export default function GlofView({ settlements }) {
 
       {d && (
         <>
-          <p className="muted" style={{ marginBottom: 6 }}>
-            A rainfall model reports nothing here — there is no rain. The source term
-            catches it:
-          </p>
+          <p className="muted" style={{ marginBottom: 6 }}>{t('gl_note')}</p>
           <table className="grid">
-            <thead><tr><th>Settlement</th><th>Alert</th><th>Peak m³/s</th>
-              <th>Distance km</th><th>Lead min</th></tr></thead>
+            <thead><tr><th>{t('th_set')}</th><th>{t('th_alert')}</th><th>{t('th_peak')}</th>
+              <th>{t('th_dist')}</th><th>{t('th_lead')}</th></tr></thead>
             <tbody>
               {d.settlements.map(w => (
                 <tr key={w.settlement} className={w.distance_km == null ? 'hi' : ''}>
-                  <td>{w.settlement}{w.distance_km == null ? ' (source)' : ''}</td>
+                  <td>{w.settlement}{w.distance_km == null ? t('src_tag') : ''}</td>
                   <td><span className="pill" style={{ '--c': bandColor(w.alert) }}>{w.alert}</span></td>
                   <td>{w.peak_discharge_m3s}</td>
                   <td>{w.distance_km == null ? '—' : w.distance_km}</td>

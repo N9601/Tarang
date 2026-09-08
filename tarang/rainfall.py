@@ -33,9 +33,13 @@ import os
 
 import numpy as np
 
-# GES DISC OPeNDAP root for IMERG half-hourly, V07.
+# GES DISC OPeNDAP roots for IMERG half-hourly, V07. "final" is the research
+# product (months behind, used by the hindcast); "early" is the near-real-time
+# run (about 4 hours behind, used by the live monitor).
 IMERG_ROOT = ("https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/"
               "GPM_3IMERGHH.07")
+IMERG_EARLY_ROOT = ("https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/"
+                    "GPM_3IMERGHHE.07")
 URS_HOST = "urs.earthdata.nasa.gov"
 
 
@@ -82,25 +86,29 @@ def _lat_index(lat):
     return int(np.clip(round((lat - IMERG_LAT0) / IMERG_DLL), 0, IMERG_NLAT - 1))
 
 
-def _granule_url(t: dt.datetime):
+def _granule_url(t: dt.datetime, run="final"):
     """OPeNDAP path + filename for the half-hour granule starting at t.
 
     IMERG granule names encode the start second-of-day; half-hours start at
     :00 (second 0) and :30 (second 1800), and the E time is the half-hour end.
+    The Early run uses the same layout with a 3B-HHR-E prefix.
     """
     doy = t.timetuple().tm_yday
     start = t.replace(second=0, microsecond=0)
     end = start + dt.timedelta(minutes=29, seconds=59)
     mod = start.hour * 60 + start.minute                  # start MINUTE-of-day
-    fn = (f"3B-HHR.MS.MRG.3IMERG.{start:%Y%m%d}-"
-          f"S{start:%H%M%S}-E{end:%H%M%S}.{mod:04d}.V07B.HDF5")
-    return f"{IMERG_ROOT}/{t:%Y}/{doy:03d}/{fn}"
+    prefix = "3B-HHR-E" if run == "early" else "3B-HHR"
+    root = IMERG_EARLY_ROOT if run == "early" else IMERG_ROOT
+    ver = "V07C" if run == "early" else "V07B"     # Early run publishes V07C
+    fn = (f"{prefix}.MS.MRG.3IMERG.{start:%Y%m%d}-"
+          f"S{start:%H%M%S}-E{end:%H%M%S}.{mod:04d}.{ver}.HDF5")
+    return f"{root}/{t:%Y}/{doy:03d}/{fn}"
 
 
 # --------------------------------------------------------------------------
 # Fetch
 # --------------------------------------------------------------------------
-def fetch_imerg_series(bbox, start, end, session=None, verbose=True):
+def fetch_imerg_series(bbox, start, end, session=None, verbose=True, run="final"):
     """Pull IMERG precipitation over a bbox for [start, end), every 30 min.
 
     bbox is (lat_bottom, lat_top, lon_left, lon_right) in degrees.
@@ -117,7 +125,7 @@ def fetch_imerg_series(bbox, start, end, session=None, verbose=True):
     times, frames = [], []
     t = start
     while t < end:
-        url = (f"{_granule_url(t)}.ascii?"
+        url = (f"{_granule_url(t, run)}.ascii?"
                f"precipitation[0][{i0}:{i1}][{j0}:{j1}]")
         try:
             r = sess.get(url, timeout=60, allow_redirects=True)

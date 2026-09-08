@@ -73,6 +73,11 @@ def sim_start():
     return jsonify(svc.sim_start(request.get_json(silent=True) or {}))
 
 
+@app.route("/api/sim/start_imerg", methods=["POST"])
+def sim_start_imerg():
+    return jsonify(svc.sim_start_imerg(request.get_json(silent=True) or {}))
+
+
 @app.route("/api/sim/stop", methods=["POST"])
 def sim_stop():
     return jsonify(svc.sim_stop())

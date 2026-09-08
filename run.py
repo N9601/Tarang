@@ -4,11 +4,16 @@ Tarang - one-command launcher.
 
     python3 run.py
 
-Starts the app and opens it in a browser. Needs only Python and numpy (already
-present); the React frontend is prebuilt and committed in web/dist, so no npm is
-required to run the demo. If the engine pickle is missing it is built once.
+Starts the app and opens it in a browser. Needs only Python and numpy; the
+React frontend ships prebuilt in web/dist, so no npm is required.
+
+Storage is auto-detected: if a local MySQL is reachable (starting the service
+if possible), the audit trail uses it; otherwise it falls back to SQLite. Set
+TARANG_DB yourself to override either way.
 """
 import os
+import socket
+import subprocess
 import sys
 import threading
 import time
@@ -20,24 +25,58 @@ sys.path.insert(0, os.path.join(ROOT, "tarang"))
 PICKLE = os.path.join(ROOT, "data", "engine_mandakini.pkl")
 DIST = os.path.join(ROOT, "web", "dist", "index.html")
 URL = "http://127.0.0.1:8081"
+MYSQL_DSN = "mysql://tarang:tarang_local@127.0.0.1/tarang"
 
 
 def ensure_pickle():
     if os.path.exists(PICKLE):
         return
     print("First run: building the engine (about 15 seconds, once)...")
-    import subprocess
     subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "precompute.py")],
                    check=True)
 
 
+def pick_database():
+    """Auto-detect storage: honour TARANG_DB, else try local MySQL, else SQLite."""
+    if os.environ.get("TARANG_DB"):
+        print(f"  storage: from TARANG_DB (yours)")
+        return
+    # try to start the service quietly (works when running as root in WSL)
+    try:
+        subprocess.run(["service", "mysql", "start"], capture_output=True, timeout=25)
+    except Exception:
+        pass
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(1.5)
+    try:
+        s.connect(("127.0.0.1", 3306))
+        reachable = True
+    except Exception:
+        reachable = False
+    finally:
+        s.close()
+    if reachable:
+        try:
+            import pymysql
+            c = pymysql.connect(host="127.0.0.1", user="tarang",
+                                password="tarang_local", database="tarang",
+                                connect_timeout=3)
+            c.close()
+            os.environ["TARANG_DB"] = MYSQL_DSN
+            print("  storage: MySQL (local, auto-detected)")
+            return
+        except Exception:
+            pass
+    print("  storage: SQLite (MySQL not reachable; this is fine)")
+
+
 def main():
     ensure_pickle()
+    pick_database()
     if not os.path.exists(DIST):
         print("Note: web/dist not found. The API will run, but build the frontend")
         print("      with `cd web && npm install && npm run build` for the full UI.")
 
-    # open the browser shortly after the server starts
     threading.Thread(target=lambda: (time.sleep(2.0), webbrowser.open(URL)),
                      daemon=True).start()
 
@@ -45,7 +84,7 @@ def main():
     print("  Press Ctrl+C to stop.\n")
 
     sys.path.insert(0, os.path.join(ROOT, "app"))
-    import server                     # noqa: F401  (defines the Flask app)
+    import server                     # noqa: F401
     server.app.run(host="127.0.0.1", port=8081, debug=False)
 
 
