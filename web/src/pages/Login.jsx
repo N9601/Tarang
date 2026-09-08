@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
+import GovStrip from '../components/GovStrip.jsx'
 
 const ROLES = [
   'District Disaster Management Officer',
@@ -33,9 +34,11 @@ export default function Login() {
   }
 
   return (
+    <>
+    <GovStrip />
     <div className="auth">
       <div className="auth-left">
-        <div className="brand"><Logo size={34} /><span>TARANG</span></div>
+        <div className="brand"><Logo size={34} /><span className="bl"><i>तरंग</i> TARANG</span></div>
         <h2>Flash-flood &amp; landslide<br />early-warning console</h2>
         <p>Secure access for authorised disaster-management officials. Sign in to
           run forecasts, review the valley, and issue alerts.</p>
@@ -81,5 +84,6 @@ export default function Login() {
         <Link className="back" to="/">← Back to overview</Link>
       </div>
     </div>
+    </>
   )
 }

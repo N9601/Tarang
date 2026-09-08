@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { useAuth } from '../auth.jsx'
 import Logo from '../components/Logo.jsx'
+import GovStrip from '../components/GovStrip.jsx'
 import ForecastView from '../components/ForecastView.jsx'
 import HindcastView from '../components/HindcastView.jsx'
 import GlofView from '../components/GlofView.jsx'
@@ -33,9 +34,10 @@ export default function Dashboard() {
 
   return (
     <div>
+      <GovStrip />
       <header className="top">
         <Logo size={30} />
-        <h1>TARANG</h1>
+        <h1 className="bl"><i>तरंग</i> TARANG</h1>
         <span className="sub">Flash-flood &amp; landslide early warning ·
           Mandakini valley</span>
         <nav className="tabs">
