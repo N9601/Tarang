@@ -134,3 +134,28 @@ def storm_field(dom, centre_rowcol, radius_km, total_mm, duration_min,
     field = np.exp(-(d_km ** 2) / (2 * (radius_km / 2.0) ** 2))
     shape = design_storm(total_mm, duration_min, dt_min, peak_frac)
     return field, shape
+
+
+# ------------------------------------------------- land cover (ISRO Bhuvan)
+# Standard SCS curve numbers by land-cover class (hydrologic soil group C,
+# typical of thin Himalayan mountain soils). Used to anchor the CN field when
+# real land-cover fractions are available from ISRO Bhuvan LULC; the
+# slope/elevation heuristic above provides the spatial pattern either way.
+LULC_CN = {
+    "forest": 70.0, "agriculture": 81.0, "plantation": 75.0,
+    "scrub": 79.0, "grassland": 79.0, "barren": 88.0, "wasteland": 85.0,
+    "builtup": 90.0, "snow": 94.0, "water": 98.0,
+}
+
+
+def lulc_mean_cn(fractions):
+    """Area-weighted curve number from land-cover fractions {class: 0..1}."""
+    tot = 0.0
+    acc = 0.0
+    for k, f in fractions.items():
+        cn = LULC_CN.get(k.lower())
+        if cn is None or f <= 0:
+            continue
+        acc += cn * f
+        tot += f
+    return (acc / tot) if tot > 0 else None

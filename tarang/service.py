@@ -37,7 +37,10 @@ def engine():
 # --------------------------------------------------------------------------
 def settlements():
     eng = engine()
-    return {"domain": eng.dom.meta, "settlements": eng.settlement_summaries()}
+    dom_meta = {**eng.dom.meta,
+                "cn_source": getattr(eng.dom, "cn_source",
+                                     "slope/elevation heuristic")}
+    return {"domain": dom_meta, "settlements": eng.settlement_summaries()}
 
 
 def run(params):

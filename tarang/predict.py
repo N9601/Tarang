@@ -54,6 +54,23 @@ class Domain:
         self.streams = terrain.stream_network(self.acc, min_cells=250)
         self.cn_base = hyd.curve_number(self.slope, self.dem)
 
+        # Anchor curve numbers to real land cover when ISRO Bhuvan LULC
+        # fractions have been fetched (scripts/fetch_lulc.py). The heuristic
+        # supplies the spatial pattern; the LULC-weighted mean sets its level.
+        self.cn_source = "slope/elevation heuristic"
+        lulc_path = os.path.join(DATA, name + "_lulc.json")
+        if os.path.exists(lulc_path):
+            try:
+                lu = json.load(open(lulc_path))
+                target = hyd.lulc_mean_cn(lu.get("fractions", {}))
+                if target is not None:
+                    self.cn_base = np.clip(
+                        self.cn_base + (target - float(self.cn_base.mean())),
+                        55.0, 98.0)
+                    self.cn_source = lu.get("source", "ISRO Bhuvan LULC")
+            except Exception:
+                pass
+
     # ---- geography helpers
     def rowcol(self, lat, lon):
         m = self.meta

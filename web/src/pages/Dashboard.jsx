@@ -70,7 +70,7 @@ export default function Dashboard() {
 
       <footer className="foot">
         <span>Physical hydrology model · open data · works on ungauged valleys</span>
-        <span className="muted">Data: NASA GPM IMERG · open DEM ·
+        <span className="muted">Data: NASA GPM IMERG · open DEM · curve numbers: {domain?.cn_source} ·
           methods: SCS-CN, Kirpich, unit hydrograph, infinite-slope · Team Prahari</span>
       </footer>
     </div>

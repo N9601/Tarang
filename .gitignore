@@ -29,3 +29,6 @@ data/tarang.db
 
 # offline tile cache (re-fetch with scripts/fetch_tiles.py)
 data/tiles/
+
+# fetched land-cover fractions (recreate with scripts/fetch_lulc.py)
+data/*_lulc.json
