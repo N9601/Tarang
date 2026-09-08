@@ -48,9 +48,12 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
 
   async function search(e) {
     e.preventDefault()
-    if (!q.trim()) return
+    // fall back to the DOM value so autofill/paste without a change event still works
+    const text = (q || e.currentTarget.querySelector('input')?.value || '').trim()
+    if (!text) return
+    setQ(text)
     setBusy(true); setErr('')
-    try { const d = await api.locate(q.trim()); setAdhoc(d); onSelect(null) } catch (ex) { setErr(ex.message) }
+    try { const d = await api.locate(text); setAdhoc(d); onSelect(null) } catch (ex) { setErr(ex.message) }
     setBusy(false)
   }
   async function refresh() {
