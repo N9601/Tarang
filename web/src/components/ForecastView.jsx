@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { api, bandColor } from '../api.js'
+import { api, bandColor, fmt } from '../api.js'
 import ValleyMap from './ValleyMap.jsx'
 import Hydrograph from './Hydrograph.jsx'
 
@@ -20,12 +20,13 @@ export default function ForecastView({ domain, settlements }) {
   const [res, setRes] = useState(null)
   const [sel, setSel] = useState(null)
   const [cap, setCap] = useState(null)
+  const [copied, setCopied] = useState(false)
 
   const byName = Object.fromEntries(settlements.map(s => [s.name, s]))
+  const popByName = Object.fromEntries(settlements.map(s => [s.name, s.population || 0]))
   const warnings = res
     ? Object.fromEntries(res.settlements.map(w => [w.settlement, w])) : null
 
-  // storm footprint for the map: the centre settlement (or valley head)
   const cs = centre && byName[centre]
   const storm = res
     ? {
@@ -44,10 +45,14 @@ export default function ForecastView({ domain, settlements }) {
     }
     setBusy(true); setStatus('Routing the valley…'); setCap(null)
     const t0 = performance.now()
-    const r = await api.run(body)
-    setRes(r)
-    setSel(r.settlements[0].settlement)
-    setStatus(`Done in ${Math.round(performance.now() - t0)} ms · ${r.scenario.label}`)
+    try {
+      const r = await api.run(body)
+      setRes(r)
+      setSel(r.settlements[0].settlement)
+      setStatus(`Done in ${Math.round(performance.now() - t0)} ms · ${r.scenario.label}`)
+    } catch (e) {
+      setStatus('Error: ' + e)
+    }
     setBusy(false)
   }
 
@@ -55,11 +60,20 @@ export default function ForecastView({ domain, settlements }) {
     if (cap) { setCap(null); return }
     const w = res.settlements.find(x => x.settlement === sel)
     setCap(await api.cap({ ...w, scenario_label: res.scenario.label }))
+    setCopied(false)
+  }
+
+  async function copyCap() {
+    try { await navigator.clipboard.writeText(cap); setCopied(true) } catch {}
   }
 
   const selW = res && res.settlements.find(x => x.settlement === sel)
   const worst = res ? res.worst : 'GREEN'
-  const nRed = res ? res.settlements.filter(s => s.alert === 'RED').length : 0
+  const atRisk = res ? res.settlements.filter(s => ['RED', 'ORANGE'].includes(s.alert)) : []
+  const popRisk = atRisk.reduce((a, s) => a + (popByName[s.settlement] || 0), 0)
+  const maxLead = res
+    ? Math.max(0, ...res.settlements.filter(s => s.peak_discharge_m3s > 0).map(s => s.lead_time_min))
+    : 0
 
   return (
     <div className="wrap">
@@ -107,10 +121,19 @@ export default function ForecastView({ domain, settlements }) {
           <span>{res
             ? (worst === 'GREEN'
               ? 'No significant flooding across the valley.'
-              : `${worst} alert. ${nRed} settlement${nRed !== 1 ? 's' : ''} at severe risk.`)
+              : `${worst} alert. ${atRisk.length} settlement${atRisk.length !== 1 ? 's' : ''} at risk.`)
             : 'Set a storm and run the forecast.'}</span>
           <span className="muted">{res ? res.scenario.label : ''}</span>
         </div>
+
+        {res && (
+          <div className="summary">
+            <div className="stat-sm"><b>{atRisk.filter(s => s.alert === 'RED').length}</b><span>settlements RED</span></div>
+            <div className="stat-sm"><b>{fmt(popRisk)}</b><span>people at risk</span></div>
+            <div className="stat-sm"><b>{fmt(maxLead)} min</b><span>longest lead time</span></div>
+            <div className="stat-sm"><b>{fmt(Math.max(...res.settlements.map(s => s.peak_discharge_m3s)))} m³/s</b><span>peak discharge</span></div>
+          </div>
+        )}
 
         <ValleyMap domain={domain} settlements={settlements}
           warnings={warnings} storm={storm} selected={sel} onSelect={setSel} />
@@ -124,8 +147,8 @@ export default function ForecastView({ domain, settlements }) {
                 onClick={() => { setSel(s.settlement); setCap(null) }}>
                 <span className="band">{s.alert}</span>
                 <div className="name">{s.settlement}</div>
-                <div className="row"><span>Peak discharge</span><b>{s.peak_discharge_m3s} m³/s</b></div>
-                <div className="row"><span>Lead time</span><b>{s.lead_time_min} min</b></div>
+                <div className="row"><span>Peak discharge</span><b>{fmt(s.peak_discharge_m3s)} m³/s</b></div>
+                <div className="row"><span>Lead time</span><b>{fmt(s.lead_time_min)} min</b></div>
                 <div className="row"><span>Catchment</span><b>{s.catchment_km2} km²</b></div>
                 <div className="row"><span>Unstable slope</span><b>{s.landslide_unstable_slope_pct}%</b></div>
               </div>
@@ -139,6 +162,7 @@ export default function ForecastView({ domain, settlements }) {
             <div className="chart" style={{ marginTop: 14 }}>
               <div className="alertbar">
                 <button onClick={showCap}>{cap ? 'Hide alert message' : 'Show alert message (CAP)'}</button>
+                {cap && <button onClick={copyCap}>{copied ? '✓ Copied' : 'Copy'}</button>}
                 <span className="muted">the exact message NDMA SACHET would broadcast</span>
               </div>
               {cap && <pre className="cap">{cap}</pre>}

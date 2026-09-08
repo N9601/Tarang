@@ -28,3 +28,6 @@ export const BAND = {
   RED: '#e5484d', ORANGE: '#f5a524', YELLOW: '#e9d54a', GREEN: '#30a46c',
 }
 export const bandColor = (b) => BAND[b] || BAND.GREEN
+
+// Thousands-separated integer (1234.5 -> "1,235").
+export const fmt = (n) => Math.round(n).toLocaleString('en-IN')

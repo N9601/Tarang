@@ -7,10 +7,11 @@ const LEGEND = [
 ]
 
 // The valley hillshade with one marker per settlement, positioned by lat/lon.
-// `warnings` (name -> warning) colours them; `storm` {lat,lon,radius_km} draws
-// the storm footprint; Play animates the wave by lighting each at its lead time.
+// Labels show only for the hovered or selected marker, so the clustered upper
+// valley stays legible; every marker keeps its band colour.
 export default function ValleyMap({ domain, settlements, warnings, storm, selected, onSelect }) {
   const [lit, setLit] = useState({})
+  const [hover, setHover] = useState(null)
   const timers = useRef([])
 
   useEffect(() => {
@@ -38,16 +39,12 @@ export default function ValleyMap({ domain, settlements, warnings, storm, select
     })
   }
 
-  // storm footprint: a soft circle sized from radius_km against the DEM span
   let stormStyle = null
   if (storm && storm.lat != null) {
     const p = pct(storm.lat, storm.lon)
     const spanKm = (domain.lat_top - domain.lat_bottom) * 111
     const dPct = (storm.radius_km * 2 / spanKm) * 100
-    stormStyle = {
-      left: p.x + '%', top: p.y + '%',
-      width: dPct + '%', paddingBottom: dPct + '%',
-    }
+    stormStyle = { left: p.x + '%', top: p.y + '%', width: dPct + '%', paddingBottom: dPct + '%' }
   }
 
   return (
@@ -67,15 +64,19 @@ export default function ValleyMap({ domain, settlements, warnings, storm, select
           const p = pct(s.lat, s.lon)
           const w = warnings && warnings[s.name]
           const band = w ? w.alert : null
+          const show = hover === s.name || selected === s.name
           const cls = 'marker' + (lit[s.name] ? ' on' : '') +
-            (selected === s.name ? ' sel' : '')
+            (selected === s.name ? ' sel' : '') + (show ? ' show' : '')
           return (
             <div key={s.name} className={cls}
               style={{
                 left: p.x + '%', top: p.y + '%',
                 '--c': band ? bandColor(band) : 'var(--dim)',
                 background: lit[s.name] && band ? bandColor(band) : undefined,
+                zIndex: show ? 6 : 2,
               }}
+              onMouseEnter={() => setHover(s.name)}
+              onMouseLeave={() => setHover(h => h === s.name ? null : h)}
               onClick={() => onSelect && onSelect(s.name)}>
               <span className="lbl">
                 {s.name}{w ? <> · <b>{w.alert}</b> · {w.lead_time_min}m</> : ''}
