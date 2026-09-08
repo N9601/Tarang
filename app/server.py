@@ -121,6 +121,21 @@ def national_locate():
     return jsonify(d)
 
 
+@app.route("/api/national/records")
+def national_records():
+    return jsonify(svc.records())
+
+
+@app.route("/api/national/records/refresh", methods=["POST"])
+def national_records_refresh():
+    return jsonify(svc.records_refresh())
+
+
+@app.route("/api/public/summary")
+def public_summary():
+    return jsonify(svc.public_summary())
+
+
 @app.route("/api/alerts")
 def alerts():
     return jsonify(svc.alerts(request.args.get("after", 0),

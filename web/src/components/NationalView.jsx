@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { api, bandColor, fmt } from '../api.js'
 import { useLang } from '../i18n.jsx'
-import IndiaMap from './IndiaMap.jsx'
+import IndiaMap, { TYPE_COLOR } from './IndiaMap.jsx'
 import RainChart from './RainChart.jsx'
+import Icon from './Icons.jsx'
 
 const RANK = { GREEN: 0, YELLOW: 1, ORANGE: 2, RED: 3 }
 
@@ -24,11 +25,27 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
   const [busy, setBusy] = useState(false)
   const [drillBusy, setDrillBusy] = useState(false)
   const [capText, setCapText] = useState('')
+  const [showRec, setShowRec] = useState(false)
+  const [records, setRecords] = useState(null)
 
   const load = async () => {
     try { setSnap(await api.national()); setErr('') } catch (e) { setErr(e.message) }
   }
   useEffect(() => { load(); const i = setInterval(load, 60000); return () => clearInterval(i) }, [])
+  useEffect(() => {
+    if (showRec && !records) api.records().then(d => setRecords(d.events)).catch(() => {})
+  }, [showRec])
+  // "watch here" from the records page: assess that exact spot
+  useEffect(() => {
+    const h = async (e) => {
+      const { lat, lon, name } = e.detail
+      setBusy(true)
+      try { const d = await api.locateAt(lat, lon); setAdhoc({ ...d, name: name || d.name }); onSelect(null) } catch (ex) { setErr(ex.message) }
+      setBusy(false)
+    }
+    window.addEventListener('tarang:locate', h)
+    return () => window.removeEventListener('tarang:locate', h)
+  }, [])
 
   // detail for the selected site
   useEffect(() => {
@@ -45,6 +62,7 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
   const sel = sites.find(s => s.id === selected)
   const focus = sel || (adhoc && !selected ? adhoc : null)
   const series = sel ? detail?.series : adhoc?.series
+  const history = sel ? (detail?.history || []) : (adhoc?.history || [])
 
   async function search(e) {
     e.preventDefault()
@@ -133,10 +151,13 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
         </form>
         {user?.state && <button className="lchip" onClick={() => setState(state === user.state ? '' : user.state)}>
           {state === user.state ? t('nat_my_state_on', user.state) : t('nat_my_state', user.state)}</button>}
+        <button className={'lchip' + (showRec ? ' on' : '')} onClick={() => setShowRec(!showRec)}>
+          <Icon name="history" size={13} /> {t('nat_past')}</button>
       </div>
 
       <div className="nat-grid">
         <IndiaMap sites={rows} quakes={snap ? snap.quakes : []} selected={selected} adhoc={adhoc}
+          records={showRec ? records : null}
           onSelect={(id) => { onSelect(id); setAdhoc(null) }} />
         <div className="nat-list">
           <div className="section-h" style={{ margin: '0 0 6px' }}>{t('nat_ranked', rows.length)}</div>
@@ -186,6 +207,21 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
           {focus.notes?.length ? <p className="sc-notes">{focus.notes.join(' · ')}</p> : null}
 
           {series && <RainChart series={series} />}
+
+          <div className="hist">
+            <div className="section-h" style={{ margin: '14px 0 6px' }}>
+              {t('nat_hist_h', history.length)}{focus.history_factor > 1 ? ` · ${t('nat_hist_f', Math.round((focus.history_factor - 1) * 100))}` : ''}
+            </div>
+            {history.length === 0 && <p className="muted" style={{ margin: 0 }}>{t('nat_hist_none')}</p>}
+            {history.slice(0, 6).map(e => (
+              <div key={e.id} className="histrow">
+                <span className="tdot" style={{ background: TYPE_COLOR[e.type] || '#555' }} />
+                <span className="hdate">{e.date}</span>
+                <span className="htitle"><b>{e.title}</b>{e.note ? <small> {e.note}</small> : null}</span>
+                <span className="hmeta muted">{e.distance_km} km{e.deaths ? ` · ${fmt(e.deaths)} dead` : ''} · {e.source}</span>
+              </div>
+            ))}
+          </div>
 
           <div className="alertbar">
             <button onClick={() => draftCap(focus)}>{t('nat_cap')}</button>

@@ -171,6 +171,10 @@ def assess(site, wx, quakes=(), now=None, drill=None):
     f = TERRAIN_F.get(site.get("terrain", "plain"), 1.0)
     sm = soil[idx] if idx < len(soil) else 0.25
     soil_f = 1.2 if sm >= 0.35 else (0.85 if sm < 0.15 else 1.0)
+    # propensity: places that failed before fail again. Each recorded disaster
+    # within 30 km in the last five years eases the thresholds by 5 % (cap 25 %).
+    hist_n = int(site.get("hist_n", 0) or 0)
+    hist_f = 1.0 + 0.05 * min(hist_n, 5)
 
     past = precip[:idx]
     rain_1h = precip[idx - 1] if idx >= 1 else 0.0
@@ -184,7 +188,7 @@ def assess(site, wx, quakes=(), now=None, drill=None):
 
     # ---- flood: worst 24 h window from 24 h ago to 24 h ahead
     r24 = _rolling_max(precip, 24, idx - 1, idx + 24)
-    flood_eff = r24 * soil_f / f
+    flood_eff = r24 * soil_f * hist_f / f
     if flood_eff >= IMD_EXTREME:
         fband = "RED"
     elif flood_eff >= IMD_VERY_HEAVY:
@@ -204,7 +208,7 @@ def assess(site, wx, quakes=(), now=None, drill=None):
         if rain_72h > 100:
             ratio *= 1.15
             notes.append("72 h antecedent rain above 100 mm")
-        ratio *= soil_f
+        ratio *= soil_f * hist_f
         slope = site.get("slope", 20)
         ratio *= 1.15 if slope >= 30 else (1.05 if slope >= 25 else (0.8 if slope < 15 else 1.0))
         for (qlat, qlon, mag, place, _t) in quakes:
@@ -237,11 +241,11 @@ def assess(site, wx, quakes=(), now=None, drill=None):
     else:
         for h in range(1, min(48, len(precip) - idx)):
             end = idx + h
-            r = sum(precip[max(0, end - 24):end]) * soil_f / f
+            r = sum(precip[max(0, end - 24):end]) * soil_f * hist_f / f
             hit = r >= IMD_VERY_HEAVY
             if not hit and site.get("ls"):
                 for D in DURATIONS:
-                    if sum(precip[max(0, end - D):end]) / caine_mm(D) * soil_f >= 1.0:
+                    if sum(precip[max(0, end - D):end]) / caine_mm(D) * soil_f * hist_f >= 1.0:
                         hit = True
                         break
             if hit:
@@ -250,6 +254,8 @@ def assess(site, wx, quakes=(), now=None, drill=None):
 
     if soil_f > 1:
         notes.append("soil already saturated")
+    if hist_n:
+        notes.append(f"{hist_n} recorded disaster{'s' if hist_n != 1 else ''} within 30 km since {_now().year - 5}")
     if drill:
         notes.append("DRILL: synthetic burst injected")
 
@@ -263,6 +269,7 @@ def assess(site, wx, quakes=(), now=None, drill=None):
         "peak_mm_hr": round(peak_int, 1), "peak_at": peak_at,
         "worst_24h": round(r24, 1), "soil": round(sm, 3),
         "ls_ratio": round(lratio, 2),
+        "history_n": hist_n, "history_factor": round(hist_f, 2),
         "time_to_act_h": tta,
         "people_at_risk": site.get("pop", 0) if RANK[band] >= 2 else 0,
         "notes": notes,
@@ -334,13 +341,15 @@ class Watch:
             weather = dict(self.weather)
             quakes = list(self.quakes)
             drills = dict(self.drills)
+        from records import RECORDS
         rows = []
         for s in self.sites:
             wx = weather.get(s["id"])
+            s = {**s, "hist_n": len(RECORDS.nearby(s["lat"], s["lon"], 30))}
             if not wx:
                 rows.append({**s, "band": "GREEN", "score": 0, "hazards": [],
                              "notes": ["no data"], "time_to_act_h": None,
-                             "people_at_risk": 0})
+                             "people_at_risk": 0, "history_n": s["hist_n"]})
                 continue
             rows.append(assess(s, wx, quakes, now, drills.get(s["id"])))
         rows.sort(key=lambda r: (-RANK[r["band"]], -r["score"]))
@@ -366,9 +375,11 @@ class Watch:
                 "quakes": [{"lat": q[0], "lon": q[1], "mag": q[2], "place": q[3]}
                            for q in quakes],
                 "sites": rows,
+                "records_updated": RECORDS.updated, "records_status": RECORDS.status,
                 "sources": [
                     "Open-Meteo hourly rainfall and soil moisture (live)",
                     "USGS earthquake feed (live)",
+                    "GDACS + NASA EONET disaster records (live) with curated catalogue",
                     "IMD rainfall categories; Caine (1980) landslide threshold",
                 ],
             }
@@ -472,13 +483,17 @@ def locate(query=None, lat=None, lon=None):
     wx = fetch_weather([(float(lat), float(lon))])[0]
     elev = wx.get("elevation") or 0
     terrain = "mountain" if elev > 1500 else ("hill" if elev > 600 else "plain")
+    from records import RECORDS
+    hist = RECORDS.nearby(float(lat), float(lon), 30)
     site = {"id": "adhoc", "name": name or f"{lat:.3f}, {lon:.3f}",
             "state": admin, "district": "", "lat": float(lat), "lon": float(lon),
             "pop": 0, "terrain": terrain, "slope": 25 if terrain != "plain" else 3,
-            "ls": 1 if terrain != "plain" else 0, "elevation_m": elev}
+            "ls": 1 if terrain != "plain" else 0, "elevation_m": elev,
+            "hist_n": len(hist)}
     with WATCH.lock:
         quakes = list(WATCH.quakes)
     r = assess(site, wx, quakes)
     r["series"] = {"times": wx["times"], "precip": wx["precip"], "soil": wx["soil"],
                    "now": _now().strftime("%Y-%m-%dT%H:00")}
+    r["history"] = hist
     return r

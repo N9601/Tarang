@@ -1,7 +1,15 @@
 // Alert feed: polls the server, surfaces new alerts as toasts, browser
 // notifications and a short tone, and tracks the unread (unacknowledged) count.
+// Per-user preferences (sound, only my state, RED only) live in localStorage.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
+
+const PKEY = 'tarang_prefs'
+const DEFAULTS = { sound: true, onlyMine: false, minBand: 'ORANGE' }
+export function getPrefs() {
+  try { return { ...DEFAULTS, ...(JSON.parse(localStorage.getItem(PKEY) || '{}')) } } catch { return { ...DEFAULTS } }
+}
+export function setPrefs(p) { try { localStorage.setItem(PKEY, JSON.stringify(p)) } catch {} }
 
 function beep() {
   try {
@@ -16,7 +24,7 @@ function beep() {
   } catch {}
 }
 
-export function useAlerts(enabled) {
+export function useAlerts(enabled, user) {
   const [alerts, setAlerts] = useState([])
   const [toasts, setToasts] = useState([])
   const lastId = useRef(0)
@@ -30,15 +38,19 @@ export function useAlerts(enabled) {
       const newest = Math.max(...fresh.map(a => a.id))
       if (primed.current) {
         setAlerts(p => [...fresh, ...p])
-        setToasts(p => [...fresh.slice(0, 4), ...p].slice(0, 5))
-        beep()
-        if ('Notification' in window && Notification.permission === 'granted') {
-          for (const a of fresh.slice(0, 3)) {
-            try {
-              new Notification(`${a.band} ${a.hazard} alert: ${a.name}`, {
-                body: a.text, tag: 'tarang-' + a.id,
-              })
-            } catch {}
+        const prefs = getPrefs()
+        const show = fresh.filter(a =>
+          (!prefs.onlyMine || !user?.state || a.state === user.state) &&
+          (prefs.minBand !== 'RED' || a.band === 'RED'))
+        if (show.length) {
+          setToasts(p => [...show.slice(0, 4), ...p].slice(0, 5))
+          if (prefs.sound) beep()
+          if ('Notification' in window && Notification.permission === 'granted') {
+            for (const a of show.slice(0, 3)) {
+              try {
+                new Notification(`${a.band} ${a.hazard} alert: ${a.name}`, { body: a.text, tag: 'tarang-' + a.id })
+              } catch {}
+            }
           }
         }
       } else {
@@ -47,7 +59,7 @@ export function useAlerts(enabled) {
       }
       lastId.current = Math.max(lastId.current, newest)
     } catch {}
-  }, [])
+  }, [user && user.state])
 
   useEffect(() => {
     if (!enabled) return

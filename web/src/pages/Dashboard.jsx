@@ -5,19 +5,25 @@ import { useAuth } from '../auth.jsx'
 import { useLang } from '../i18n.jsx'
 import { useAlerts, askNotificationPermission } from '../useAlerts.js'
 import Logo from '../components/Logo.jsx'
-import GovStrip from '../components/GovStrip.jsx'
+import Icon from '../components/Icons.jsx'
+import OverviewView from '../components/OverviewView.jsx'
 import NationalView from '../components/NationalView.jsx'
 import AlertsView from '../components/AlertsView.jsx'
+import RecordsView from '../components/RecordsView.jsx'
+import SettingsView from '../components/SettingsView.jsx'
 import ForecastView from '../components/ForecastView.jsx'
 import HindcastView from '../components/HindcastView.jsx'
 import GlofView from '../components/GlofView.jsx'
 import LiveView from '../components/LiveView.jsx'
 import HistoryView from '../components/HistoryView.jsx'
 
-const TOP = [
-  ['national', 'tab_national'],
-  ['alerts', 'tab_alerts'],
-  ['valley', 'tab_valley'],
+const NAV = [
+  ['overview', 'nav_overview', 'home'],
+  ['national', 'nav_national', 'map'],
+  ['alerts', 'nav_alerts', 'bell'],
+  ['records', 'nav_records', 'history'],
+  ['valley', 'nav_valley', 'wave'],
+  ['settings', 'nav_settings', 'settings'],
 ]
 const VALLEY = [
   ['forecast', 'tab_forecast'],
@@ -29,74 +35,104 @@ const VALLEY = [
 
 export default function Dashboard() {
   const { user, logout } = useAuth()
-  const { t } = useLang()
+  const { t, lang, toggle } = useLang()
   const nav = useNavigate()
-  const [tab, setTab] = useState('national')
+  const [tab, setTab] = useState(() => { try { return localStorage.getItem('tarang_tab') || 'overview' } catch { return 'overview' } })
   const [vtab, setVtab] = useState('forecast')
   const [site, setSite] = useState(null)
   const [domain, setDomain] = useState(null)
   const [settlements, setSettlements] = useState([])
   const [err, setErr] = useState(null)
-  const feed = useAlerts(!!user)
+  const [open, setOpen] = useState(false)
+  const [status, setStatus] = useState(null)
+  const feed = useAlerts(!!user, user)
 
   useEffect(() => {
     askNotificationPermission()
     api.settlements()
       .then(d => { setDomain(d.domain); setSettlements(d.settlements) })
       .catch(e => setErr(String(e)))
+    const s = () => api.publicSummary().then(setStatus).catch(() => {})
+    s(); const i = setInterval(s, 60000); return () => clearInterval(i)
   }, [])
+  useEffect(() => { try { localStorage.setItem('tarang_tab', tab) } catch {} }, [tab])
 
-  const openSite = (id) => { setSite(id); setTab('national') }
+  const go = (k) => { setTab(k); setOpen(false); window.scrollTo(0, 0) }
+  const openSite = (id) => { setSite(id); go('national') }
+  const openRecordPlace = (rec) => { setSite(null); go('national'); window.dispatchEvent(new CustomEvent('tarang:locate', { detail: { lat: rec.lat, lon: rec.lon, name: rec.title } })) }
+  const title = t(NAV.find(n => n[0] === tab)?.[1] || 'nav_overview')
 
   return (
-    <div>
-      <GovStrip />
-      <header className="top">
-        <Logo size={30} />
-        <h1 className="bl"><i>तरंग</i> TARANG</h1>
-        <span className="sub">{t('sub_console2')}</span>
-        <nav className="tabs">
-          {TOP.map(([k, label]) => (
-            <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
-              {t(label)}{k === 'alerts' && feed.unread > 0 && <span className="badge">{feed.unread}</span>}
+    <div className={'shell' + (open ? ' open' : '')}>
+      <aside className="side">
+        <div className="side-brand" onClick={() => go('overview')}>
+          <Logo size={30} /><span className="bl"><i>तरंग</i> TARANG</span>
+        </div>
+        <nav className="side-nav">
+          {NAV.map(([k, label, icon]) => (
+            <button key={k} className={tab === k ? 'active' : ''} onClick={() => go(k)}>
+              <Icon name={icon} size={17} /><span>{t(label)}</span>
+              {k === 'alerts' && feed.unread > 0 && <em className="badge">{feed.unread}</em>}
             </button>
           ))}
         </nav>
-        <div className="userbox">
-          <button className="bell" title={t('tab_alerts')} onClick={() => setTab('alerts')}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16z" /><path d="M10 20a2 2 0 0 0 4 0" />
-            </svg>
-            {feed.unread > 0 && <span className="badge">{feed.unread}</span>}
-          </button>
-          <div className="who">
-            <b>{user?.name || 'Official'}</b>
-            <span>{user?.role}{user?.district ? ' · ' + user.district : ''}{user?.state ? ', ' + user.state : ''}</span>
+        <div className="side-foot">
+          <div className={'srcchip ' + (status?.status === 'live' ? 'live' : 'cached')}>
+            <i />{status?.status === 'live' ? t('nat_live') : t('nat_cached')}
           </div>
-          <button className="signout" onClick={async () => { await logout(); nav('/') }}>{t('sign_out')}</button>
+          <small className="muted">{t('side_note')}</small>
         </div>
-      </header>
+      </aside>
 
-      {tab === 'valley' && (
-        <nav className="subtabs">
-          {VALLEY.map(([k, label]) => (
-            <button key={k} className={vtab === k ? 'active' : ''} onClick={() => setVtab(k)}>{t(label)}</button>
-          ))}
-          <span className="muted">{t('valley_note')}</span>
-        </nav>
-      )}
+      <div className="main-col">
+        <header className="topbar">
+          <button className="iconbtn menu" onClick={() => setOpen(!open)} aria-label="menu"><Icon name="menu" /></button>
+          <h2>{title}</h2>
+          {status && <span className="topstat muted">
+            <b style={{ color: 'var(--red)' }}>{status.summary.red}</b> RED · <b style={{ color: 'var(--orange)' }}>{status.summary.orange}</b> ORANGE · {status.summary.sites} {t('nat_sites')}
+          </span>}
+          <div className="top-r">
+            <button className="langbtn dark" onClick={toggle}>{lang === 'en' ? 'हिंदी' : 'English'}</button>
+            <button className="iconbtn" title={t('nav_alerts')} onClick={() => go('alerts')}>
+              <Icon name="bell" />{feed.unread > 0 && <em className="badge">{feed.unread}</em>}
+            </button>
+            <div className="who" onClick={() => go('settings')}>
+              <div className="avatar sm">{(user?.name || '?').slice(0, 1).toUpperCase()}</div>
+              <div><b>{user?.name || 'Official'}</b><span>{user?.role}</span></div>
+            </div>
+            <button className="iconbtn" title={t('sign_out')} onClick={async () => { await logout(); nav('/') }}><Icon name="logout" /></button>
+          </div>
+        </header>
 
-      {tab === 'national' && <NationalView user={user} selected={site} onSelect={setSite}
-        onOpenValley={() => { setTab('valley'); setVtab('forecast') }} />}
-      {tab === 'alerts' && <AlertsView feed={feed} user={user} onOpenSite={openSite} />}
+        {tab === 'valley' && (
+          <nav className="subtabs">
+            {VALLEY.map(([k, label]) => (
+              <button key={k} className={vtab === k ? 'active' : ''} onClick={() => setVtab(k)}>{t(label)}</button>
+            ))}
+            <span className="muted">{t('valley_note')}</span>
+          </nav>
+        )}
 
-      {tab === 'valley' && err && <main><p className="muted">Backend not reachable: {err}</p></main>}
-      {tab === 'valley' && !err && !domain && <main><p className="muted">Loading the valley…</p></main>}
-      {tab === 'valley' && !err && domain && vtab === 'forecast' && <ForecastView domain={domain} settlements={settlements} />}
-      {tab === 'valley' && !err && domain && vtab === 'live' && <LiveView domain={domain} settlements={settlements} />}
-      {tab === 'valley' && !err && domain && vtab === 'hindcast' && <HindcastView />}
-      {tab === 'valley' && !err && domain && vtab === 'glof' && <GlofView settlements={settlements} />}
-      {tab === 'valley' && !err && domain && vtab === 'history' && <HistoryView />}
+        {tab === 'overview' && <OverviewView user={user} feed={feed} go={go} onOpenSite={openSite} />}
+        {tab === 'national' && <NationalView user={user} selected={site} onSelect={setSite}
+          onOpenValley={() => { go('valley'); setVtab('forecast') }} />}
+        {tab === 'alerts' && <AlertsView feed={feed} user={user} onOpenSite={openSite} />}
+        {tab === 'records' && <RecordsView onOpenSite={openRecordPlace} />}
+        {tab === 'settings' && <SettingsView user={user} onLogout={async () => { await logout(); nav('/') }} />}
+
+        {tab === 'valley' && err && <main><p className="muted">Backend not reachable: {err}</p></main>}
+        {tab === 'valley' && !err && !domain && <main><p className="muted">Loading the valley…</p></main>}
+        {tab === 'valley' && !err && domain && vtab === 'forecast' && <ForecastView domain={domain} settlements={settlements} />}
+        {tab === 'valley' && !err && domain && vtab === 'live' && <LiveView domain={domain} settlements={settlements} />}
+        {tab === 'valley' && !err && domain && vtab === 'hindcast' && <HindcastView />}
+        {tab === 'valley' && !err && domain && vtab === 'glof' && <GlofView settlements={settlements} />}
+        {tab === 'valley' && !err && domain && vtab === 'history' && <HistoryView />}
+
+        <footer className="foot">
+          <span>{t('foot_l')}</span>
+          <span className="muted">{t('gfb2')} · Team Prahari</span>
+        </footer>
+      </div>
 
       <div className="toasts">
         {feed.toasts.map(a => (
@@ -114,11 +150,7 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
-
-      <footer className="foot">
-        <span>{t('foot_l')}</span>
-        <span className="muted">{t('foot_r')} · {domain?.cn_source} · Team Prahari</span>
-      </footer>
+      {open && <div className="scrim" onClick={() => setOpen(false)} />}
     </div>
   )
 }

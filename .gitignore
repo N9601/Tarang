@@ -35,3 +35,4 @@ data/*_lulc.json
 
 # last good national-watch fetch (offline fallback, rebuilt every 15 min)
 data/national_cache.json
+data/records_cache.json

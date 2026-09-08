@@ -254,6 +254,8 @@ def _persist_alert(a):
     storemod.add_national_alert(a)
 
 
+import records as recmod   # noqa: E402
+recmod.RECORDS.start()
 natmod.WATCH._on_alert = _persist_alert
 natmod.WATCH.start()
 
@@ -268,7 +270,32 @@ def national_site(site_id):
     row = next((r for r in snap["sites"] if r["id"] == site_id), None)
     if row is None:
         return None
-    return {"site": row, "series": s}
+    return {"site": row, "series": s,
+            "history": recmod.RECORDS.nearby(row["lat"], row["lon"], 30)}
+
+
+def records():
+    return recmod.RECORDS.get()
+
+
+def records_refresh():
+    recmod.RECORDS.refresh()
+    natmod.WATCH.evaluate()
+    return {"ok": True, "status": recmod.RECORDS.status}
+
+
+def public_summary():
+    """Counts only, for the public landing page (no per-site detail)."""
+    snap = natmod.WATCH.get()
+    rec = recmod.RECORDS
+    return {
+        "updated": snap.get("updated"), "status": snap.get("status"),
+        "summary": snap["summary"],
+        "records": {"count": len(rec.events), "updated": rec.updated,
+                    "deaths": sum(e.get("deaths") or 0 for e in rec.events),
+                    "recent": rec.recent(6)},
+        "users": usersmod.count(),
+    }
 
 
 def national_refresh():

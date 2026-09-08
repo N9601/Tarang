@@ -57,6 +57,10 @@ export const api = {
   locateAt: (lat, lon) => jget(`/api/national/locate?lat=${lat}&lon=${lon}`),
   alerts: (after = 0) => jget('/api/alerts?after=' + after),
   ack: (id) => jpost(`/api/alerts/${id}/ack`),
+  // disaster records + public landing data
+  records: () => jget('/api/national/records'),
+  recordsRefresh: () => jpost('/api/national/records/refresh'),
+  publicSummary: () => jget('/api/public/summary'),
 }
 
 export const BAND = {
