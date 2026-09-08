@@ -21,6 +21,8 @@ export default function ForecastView({ domain, settlements }) {
   const [sel, setSel] = useState(null)
   const [cap, setCap] = useState(null)
   const [copied, setCopied] = useState(false)
+  const [dispatch, setDispatch] = useState(null)
+  const [reportBusy, setReportBusy] = useState(false)
 
   const byName = Object.fromEntries(settlements.map(s => [s.name, s]))
   const popByName = Object.fromEntries(settlements.map(s => [s.name, s.population || 0]))
@@ -65,6 +67,28 @@ export default function ForecastView({ domain, settlements }) {
 
   async function copyCap() {
     try { await navigator.clipboard.writeText(cap); setCopied(true) } catch {}
+  }
+
+  async function downloadReport() {
+    setReportBusy(true)
+    try {
+      const body = { total_mm: rain, duration_min: dur, centre, soil_moisture: soil / 100 }
+      const r = await fetch('/api/report', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      const blob = await r.blob()
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url; a.download = 'tarang_sitrep.pdf'; a.click()
+      URL.revokeObjectURL(url)
+    } catch {}
+    setReportBusy(false)
+  }
+
+  async function doDispatch() {
+    const w = res.settlements.find(x => x.settlement === sel)
+    setDispatch(await api.dispatch({ settlement: sel, alert: w.alert }))
   }
 
   const selW = res && res.settlements.find(x => x.settlement === sel)
@@ -163,9 +187,25 @@ export default function ForecastView({ domain, settlements }) {
               <div className="alertbar">
                 <button onClick={showCap}>{cap ? 'Hide alert message' : 'Show alert message (CAP)'}</button>
                 {cap && <button onClick={copyCap}>{copied ? '✓ Copied' : 'Copy'}</button>}
-                <span className="muted">the exact message NDMA SACHET would broadcast</span>
+                {['RED', 'ORANGE'].includes(selW.alert) &&
+                  <button onClick={doDispatch}>Dispatch alert to residents</button>}
+                <button onClick={downloadReport} disabled={reportBusy}>
+                  {reportBusy ? 'Preparing…' : '⭳ Situation report (PDF)'}</button>
+                <span className="muted">CAP for SACHET · SMS/cell-broadcast dispatch · SITREP</span>
               </div>
               {cap && <pre className="cap">{cap}</pre>}
+              {dispatch && (
+                <div className="dispatch">
+                  <div className="dispatch-h">
+                    <span className="pill" style={{ '--c': bandColor(dispatch.band) }}>{dispatch.band}</span>
+                    <b>Alert dispatched — {dispatch.settlement}</b>
+                    <span className="sim">SIMULATED</span>
+                  </div>
+                  <p><b>{fmt(dispatch.recipients)}</b> residents reached
+                    (of {fmt(dispatch.population)}) via {dispatch.channels.join(', ')}.</p>
+                  <p className="msg">“{dispatch.message}”</p>
+                </div>
+              )}
             </div>
           </>
         )}

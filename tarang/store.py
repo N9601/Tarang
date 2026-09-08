@@ -47,7 +47,7 @@ def _connect():
         conn = pymysql.connect(
             host=u.hostname, port=u.port or 3306, user=u.username,
             password=u.password or "", database=(u.path or "/tarang").lstrip("/"),
-            autocommit=True)
+            autocommit=True, cursorclass=pymysql.cursors.DictCursor)
         _backend = "mysql"
         return conn, "%s"
     conn = sqlite3.connect(SQLITE_PATH, check_same_thread=False)

@@ -98,6 +98,21 @@ def history_detail(eid):
     return jsonify(svc.history_detail(eid))
 
 
+@app.route("/api/report", methods=["POST"])
+def report():
+    pdf = svc.report_pdf(request.get_json(force=True) or {})
+    return Response(pdf, mimetype="application/pdf",
+                    headers={"Content-Disposition": "attachment; filename=tarang_sitrep.pdf"})
+
+
+@app.route("/api/dispatch", methods=["POST"])
+def dispatch():
+    d = svc.dispatch(request.get_json(force=True) or {})
+    if d is None:
+        return Response("unknown settlement", status=404)
+    return jsonify(d)
+
+
 # ---- static: the built React app, terrain image, fallback --------------
 @app.route("/terrain.png")
 def terrain():

@@ -238,3 +238,13 @@ table.grid tr.hi td{background:color-mix(in srgb,var(--accent) 14%,transparent);
 .evt-h .evt-time{margin-left:auto}
 .evt-h .chev{color:var(--dim)}
 .evt-body{padding:6px 15px 14px;border-top:1px solid var(--line)}
+
+/* ===================== dispatch confirmation ===================== */
+.dispatch{margin-top:12px;background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--panel));
+  border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.dispatch-h{display:flex;align-items:center;gap:10px}
+.dispatch-h b{font-size:14px}
+.dispatch .sim{margin-left:auto;font-size:10px;font-weight:700;letter-spacing:1px;
+  color:var(--dim);border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+.dispatch p{margin:8px 0 0;font-size:13px;color:var(--ink)}
+.dispatch .msg{color:var(--dim);font-style:italic}

@@ -145,3 +145,41 @@ def sim_finish():
     if snap["alerts"]:
         storemod.record_event(snap, source="field-stream")
     return {"ok": True, "recorded": bool(snap["alerts"])}
+
+
+# ---- situation report (PDF) and alert dispatch --------------------------
+import report as reportmod   # noqa: E402
+
+
+def report_pdf(params):
+    """Run the scenario and return a SITREP PDF as bytes."""
+    res = run(params)
+    return reportmod.build_sitrep(
+        res, issued_by=params.get("issued_by", "District Disaster Management Officer"),
+        district=params.get("district", "Rudraprayag"))
+
+
+def dispatch(params):
+    """Simulate dispatching an alert to residents (cell broadcast + SMS).
+
+    No real messages are sent - this models the SACHET/telecom hand-off so the
+    last mile is demonstrable. Recipients are estimated from population.
+    """
+    eng = engine()
+    name = params.get("settlement")
+    s = eng._by_name.get(name)
+    if s is None:
+        return None
+    pop = s.population or 0
+    recipients = int(pop * 0.85)          # ~85% mobile penetration
+    band = params.get("alert", "RED")
+    return {
+        "settlement": name,
+        "band": band,
+        "recipients": recipients,
+        "population": pop,
+        "channels": ["Cell Broadcast (NDMA SACHET)", "SMS", "Siren"],
+        "message": (f"{band} FLASH FLOOD ALERT for {name}. Move to high ground "
+                    f"immediately, away from the river. - District Disaster Cell"),
+        "simulated": True,
+    }
