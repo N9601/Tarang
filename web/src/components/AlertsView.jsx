@@ -24,6 +24,21 @@ export default function AlertsView({ feed, user, onOpenSite }) {
         </div>
       </div>
 
+      {feed.notes && feed.notes.length > 0 && (
+        <section className="panel">
+          <div className="panel-h"><h4>{t('nt_h')}</h4><span className="muted">{t('nt_n', feed.notes.filter(n => !n.is_read).length)}</span></div>
+          {feed.notes.slice(0, 20).map(n => (
+            <div key={n.id} className={'nrow' + (n.is_read ? ' dim' : '')} style={{ '--c': bandColor(n.band || 'RED') }}>
+              <span className="pill" style={{ '--c': bandColor(n.band || 'RED') }}>{n.band || 'INFO'}</span>
+              <div className="nr-main"><b>{n.title}</b><span className="muted">{n.text}</span></div>
+              <div className="nr-nums">
+                <span className="muted">{(n.created_at || '').replace('T', ' ').slice(0, 16)}</span>
+                {!n.is_read && <button className="lnk" onClick={() => feed.readNote(n.id)}>{t('nt_read')}</button>}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
       {rows.length === 0 && <p className="muted">{t('al_none')}</p>}
       {rows.map(a => (
         <div key={a.id} className={'alertcard' + (a.ack ? ' acked' : '')} style={{ '--c': bandColor(a.band) }}>

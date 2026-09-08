@@ -36,8 +36,16 @@ def init_db():
         organisation VARCHAR(120),
         state VARCHAR(60),
         district VARCHAR(60),
-        phone VARCHAR(20)
+        phone VARCHAR(20),
+        telegram VARCHAR(40),
+        coverage_set INTEGER DEFAULT 0
     )""")
+    # older databases: add the columns if missing (both engines tolerate the try)
+    for col, typ in (("telegram", "VARCHAR(40)"), ("coverage_set", "INTEGER DEFAULT 0")):
+        try:
+            store.run(f"ALTER TABLE users ADD COLUMN {col} {typ}")
+        except Exception:
+            pass
     store.run(f"""CREATE TABLE IF NOT EXISTS sessions (
         token VARCHAR(64) PRIMARY KEY,
         user_id INTEGER,
@@ -47,7 +55,8 @@ def init_db():
 
 def _public(u):
     return {k: u.get(k) for k in ("id", "name", "email", "role", "organisation",
-                                  "state", "district", "phone", "created_at")}
+                                  "state", "district", "phone", "telegram",
+                                  "coverage_set", "created_at")}
 
 
 def signup(d):
@@ -104,6 +113,29 @@ def logout(token):
     if token:
         store.run("DELETE FROM sessions WHERE token=?", (token,))
     return True
+
+
+def update_profile(uid, d):
+    """Coverage area and contact preferences the user sets after sign-up."""
+    fields = {}
+    for k, n in (("state", 60), ("district", 60), ("phone", 20), ("organisation", 120),
+                 ("telegram", 40)):
+        if k in d:
+            fields[k] = (d.get(k) or "").strip()[:n]
+    if d.get("role") in ROLES:
+        fields["role"] = d["role"]
+    if "state" in fields:
+        fields["coverage_set"] = 1
+    if not fields:
+        return me_by_id(uid)
+    sets = ", ".join(f"{k}=?" for k in fields)
+    store.run(f"UPDATE users SET {sets} WHERE id=?", tuple(fields.values()) + (uid,))
+    return me_by_id(uid)
+
+
+def me_by_id(uid):
+    u = store.run("SELECT * FROM users WHERE id=?", (uid,), fetch="one")
+    return _public(u) if u else None
 
 
 def count():

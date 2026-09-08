@@ -5,6 +5,7 @@ import { LangProvider } from './i18n.jsx'
 import Landing from './pages/Landing.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
+import Advisories from './pages/Advisories.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 
 function Protected({ children }) {
@@ -21,6 +22,7 @@ export default function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/advisories" element={<Advisories />} />
         <Route path="/app" element={<Protected><Dashboard /></Protected>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

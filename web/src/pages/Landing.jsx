@@ -22,7 +22,11 @@ export default function Landing() {
   const { t, lang, toggle } = useLang()
   const [pub, setPub] = useState(null)
   const [faq, setFaq] = useState(0)
-  useEffect(() => { api.publicSummary().then(setPub).catch(() => {}) }, [])
+  const [adv, setAdv] = useState([])
+  useEffect(() => {
+    api.publicSummary().then(setPub).catch(() => {})
+    api.publicAdvisories().then(d => setAdv(d.advisories || [])).catch(() => {})
+  }, [])
 
   return (
     <>
@@ -38,6 +42,7 @@ export default function Landing() {
             <a href="#how">{t('how_it_works')}</a>
             <a href="#data">{t('ld_nav_data')}</a>
             <a href="#faq">{t('ld_nav_faq')}</a>
+            <Link to="/advisories" className="navadv">{t('ad_nav')}</Link>
           </nav>
           <div className="lnav-r">
             <Link className="btn-ghost sm" to="/signup">{t('ll_create')}</Link>
@@ -46,6 +51,13 @@ export default function Landing() {
         </div>
       </header>
 
+      {adv.length > 0 && (
+        <Link to="/advisories" className="advstrip">
+          <span className="pill" style={{ '--c': '#c62f34' }}>{t('ad_live', adv.length)}</span>
+          <span>{lang === 'hi' ? adv[0].headline_hi : adv[0].headline_en}</span>
+          <Icon name="chevron" size={14} />
+        </Link>
+      )}
       <section className="hero2">
         <div className="wrapx hero-in2">
           <div>

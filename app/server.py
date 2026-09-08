@@ -44,7 +44,9 @@ def _user():
 def guard():
     """Protected API surface: the national watch and alert feed need a session."""
     p = request.path
-    if p.startswith("/api/national") or p.startswith("/api/alerts"):
+    if (p.startswith("/api/national") or p.startswith("/api/alerts") or
+            p.startswith("/api/dispatch") or p.startswith("/api/contacts") or
+            p.startswith("/api/notifications") or p.startswith("/api/advisories")):
         if _user() is None:
             return jsonify({"error": "sign in required"}), 401
 
@@ -82,6 +84,67 @@ def auth_logout():
 @app.route("/api/auth/roles")
 def auth_roles():
     return jsonify({"roles": svc.auth_roles()})
+
+
+@app.route("/api/auth/profile", methods=["POST"])
+def auth_profile():
+    u = svc.auth_profile(_token(), request.get_json(force=True) or {})
+    if u is None:
+        return jsonify({"error": "sign in required"}), 401
+    return jsonify({"user": u})
+
+
+# ---- emergency dispatch, directory, notifications, public advisories ------
+@app.route("/api/dispatch/preview", methods=["POST"])
+def dispatch_preview():
+    d = svc.dispatch_preview(request.get_json(force=True) or {})
+    return (jsonify(d) if d else (jsonify({"error": "unknown target"}), 404))
+
+
+@app.route("/api/dispatch/send", methods=["POST"])
+def dispatch_send():
+    d = svc.dispatch_send(request.get_json(force=True) or {}, _user())
+    return (jsonify(d) if d else (jsonify({"error": "unknown target"}), 404))
+
+
+@app.route("/api/dispatch/log")
+def dispatch_log():
+    return jsonify(svc.dispatch_log())
+
+
+@app.route("/api/contacts")
+def contacts_list():
+    return jsonify(svc.contacts_list(request.args.get("state")))
+
+
+@app.route("/api/contacts", methods=["POST"])
+def contacts_add():
+    return jsonify(svc.contacts_add(request.get_json(force=True) or {}, _user()))
+
+
+@app.route("/api/contacts/<int:cid>", methods=["DELETE"])
+def contacts_delete(cid):
+    return jsonify(svc.contacts_delete(cid))
+
+
+@app.route("/api/notifications")
+def notifications():
+    return jsonify(svc.notifications(_user(), request.args.get("after", 0)))
+
+
+@app.route("/api/notifications/<int:nid>/read", methods=["POST"])
+def notification_read(nid):
+    return jsonify(svc.notification_read(_user(), nid))
+
+
+@app.route("/api/public/advisories")
+def public_advisories():
+    return jsonify(svc.public_advisories())
+
+
+@app.route("/api/advisories/<int:aid>/withdraw", methods=["POST"])
+def advisory_withdraw(aid):
+    return jsonify(svc.advisory_withdraw(aid))
 
 
 # ---- national watch + alerts ---------------------------------------------

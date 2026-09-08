@@ -11,6 +11,8 @@ import NationalView from '../components/NationalView.jsx'
 import AlertsView from '../components/AlertsView.jsx'
 import RecordsView from '../components/RecordsView.jsx'
 import SettingsView from '../components/SettingsView.jsx'
+import DispatchView from '../components/DispatchView.jsx'
+import CoverageModal from '../components/CoverageModal.jsx'
 import ForecastView from '../components/ForecastView.jsx'
 import HindcastView from '../components/HindcastView.jsx'
 import GlofView from '../components/GlofView.jsx'
@@ -22,6 +24,7 @@ const NAV = [
   ['national', 'nav_national', 'map'],
   ['alerts', 'nav_alerts', 'bell'],
   ['records', 'nav_records', 'history'],
+  ['dispatch', 'nav_dispatch', 'send'],
   ['valley', 'nav_valley', 'wave'],
   ['settings', 'nav_settings', 'settings'],
 ]
@@ -34,7 +37,7 @@ const VALLEY = [
 ]
 
 export default function Dashboard() {
-  const { user, logout } = useAuth()
+  const { user, logout, updateUser } = useAuth()
   const { t, lang, toggle } = useLang()
   const nav = useNavigate()
   const [tab, setTab] = useState(() => { try { return localStorage.getItem('tarang_tab') || 'overview' } catch { return 'overview' } })
@@ -118,7 +121,8 @@ export default function Dashboard() {
           onOpenValley={() => { go('valley'); setVtab('forecast') }} />}
         {tab === 'alerts' && <AlertsView feed={feed} user={user} onOpenSite={openSite} />}
         {tab === 'records' && <RecordsView onOpenSite={openRecordPlace} />}
-        {tab === 'settings' && <SettingsView user={user} onLogout={async () => { await logout(); nav('/') }} />}
+        {tab === 'dispatch' && <DispatchView user={user} onOpenSite={openSite} />}
+        {tab === 'settings' && <SettingsView user={user} onUpdate={updateUser} onLogout={async () => { await logout(); nav('/') }} />}
 
         {tab === 'valley' && err && <main><p className="muted">Backend not reachable: {err}</p></main>}
         {tab === 'valley' && !err && !domain && <main><p className="muted">Loading the valley…</p></main>}
@@ -134,18 +138,21 @@ export default function Dashboard() {
         </footer>
       </div>
 
+      {user && !user.coverage_set && <CoverageModal user={user} onDone={(u) => updateUser(u)} />}
+
       <div className="toasts">
         {feed.toasts.map(a => (
-          <div key={a.id} className="toast" style={{ '--c': bandColor(a.band) }}>
+          <div key={a.id} className={'toast' + (a.note ? ' note' : '')} style={{ '--c': bandColor(a.band) }}>
             <div className="toast-h">
-              <span className="pill" style={{ '--c': bandColor(a.band) }}>{a.band}</span>
+              <span className="pill" style={{ '--c': bandColor(a.band) }}>{a.note ? t('nt_dispatch') : a.band}</span>
               <b>{a.name}</b>
               <button className="x" onClick={() => feed.dismiss(a.id)}>×</button>
             </div>
             <p>{a.text}</p>
             <div className="toast-a">
-              <button onClick={() => { openSite(a.site_id); feed.dismiss(a.id) }}>{t('al_open')}</button>
-              <button onClick={() => feed.ack(a.id)}>{t('al_ack')}</button>
+              {a.site_id && a.site_id !== 'adhoc' && <button onClick={() => { openSite(a.site_id); feed.dismiss(a.id) }}>{t('al_open')}</button>}
+              {a.note ? <button onClick={() => feed.readNote(a.nid)}>{t('nt_read')}</button>
+                      : <button onClick={() => feed.ack(a.id)}>{t('al_ack')}</button>}
             </div>
           </div>
         ))}

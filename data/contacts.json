@@ -1,0 +1,35 @@
+{
+  "_note": "Seed responder directory. National helplines are public numbers. NDRF battalion responsibility is by region (public information; confirm current allocation with NDRF HQ). District-level names and numbers are NOT invented here: teams add their real DDMA, police control room and hospital contacts in the console (Dispatch > Contacts), which are stored in the database.",
+  "national": [
+    {"org": "Emergency Response Support System", "role": "All emergencies (police, fire, ambulance)", "phone": "112", "kind": "helpline"},
+    {"org": "NDMA", "role": "National disaster helpline", "phone": "1078", "kind": "helpline"},
+    {"org": "State disaster helpline", "role": "State Emergency Operations Centre (toll free in every state)", "phone": "1070", "kind": "helpline"},
+    {"org": "District disaster control room", "role": "District Emergency Operations Centre (toll free in every district)", "phone": "1077", "kind": "helpline"},
+    {"org": "NDRF Headquarters", "role": "Control room, New Delhi", "phone": "011-24363260", "kind": "control_room"},
+    {"org": "Ambulance", "role": "Medical emergency", "phone": "108", "kind": "helpline"},
+    {"org": "Fire and rescue", "role": "Fire emergency", "phone": "101", "kind": "helpline"}
+  ],
+  "ndrf": [
+    {"bn": "1st Bn NDRF, Guwahati", "states": ["Assam", "Meghalaya", "Manipur", "Mizoram", "Nagaland", "Tripura"]},
+    {"bn": "12th Bn NDRF, Itanagar", "states": ["Arunachal Pradesh"]},
+    {"bn": "2nd Bn NDRF, Kolkata", "states": ["West Bengal", "Sikkim"]},
+    {"bn": "9th Bn NDRF, Patna", "states": ["Bihar", "Jharkhand"]},
+    {"bn": "3rd Bn NDRF, Mundali (Cuttack)", "states": ["Odisha", "Chhattisgarh"]},
+    {"bn": "10th Bn NDRF, Vijayawada", "states": ["Andhra Pradesh", "Telangana"]},
+    {"bn": "4th Bn NDRF, Arakkonam", "states": ["Tamil Nadu", "Kerala", "Puducherry", "Karnataka", "Lakshadweep"]},
+    {"bn": "5th Bn NDRF, Pune", "states": ["Maharashtra", "Goa"]},
+    {"bn": "6th Bn NDRF, Vadodara", "states": ["Gujarat", "Rajasthan", "Madhya Pradesh"]},
+    {"bn": "7th Bn NDRF, Bhatinda", "states": ["Punjab", "Haryana", "Chandigarh", "Himachal Pradesh", "Jammu and Kashmir", "Ladakh"]},
+    {"bn": "8th Bn NDRF, Ghaziabad", "states": ["Delhi", "Uttarakhand", "Uttar Pradesh"]},
+    {"bn": "11th Bn NDRF, Varanasi", "states": ["Uttar Pradesh"]}
+  ],
+  "district_roles": [
+    {"role": "District Magistrate / Collector (DDMA chair)", "phone_hint": "1077", "kind": "authority"},
+    {"role": "District Emergency Operations Centre", "phone_hint": "1077", "kind": "control_room"},
+    {"role": "Superintendent of Police / district police control room", "phone_hint": "112", "kind": "police"},
+    {"role": "State Emergency Operations Centre (SDMA)", "phone_hint": "1070", "kind": "control_room"},
+    {"role": "SDRF company in the district", "phone_hint": "via SEOC", "kind": "response"},
+    {"role": "Chief Medical Officer / district hospital", "phone_hint": "108", "kind": "medical"},
+    {"role": "Block Development Officer / Tehsildar", "phone_hint": "via DEOC", "kind": "authority"}
+  ]
+}

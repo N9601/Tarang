@@ -245,6 +245,13 @@ def auth_roles():
     return usersmod.ROLES
 
 
+def auth_profile(token, d):
+    u = usersmod.me(token)
+    if u is None:
+        return None
+    return usersmod.update_profile(u["id"], d or {})
+
+
 # ---- national watch: live risk across India + alert notifications ---------
 import national as natmod   # noqa: E402
 storemod.init_national()
@@ -252,9 +259,19 @@ storemod.init_national()
 
 def _persist_alert(a):
     storemod.add_national_alert(a)
+    # first response is automatic: every account covering that state hears it
+    try:
+        if a.get("band") in ("RED", "ORANGE"):
+            dispmod.auto_on_alert(a)
+    except Exception:
+        pass
 
 
 import records as recmod   # noqa: E402
+import contacts as cmod    # noqa: E402
+import dispatch as dispmod  # noqa: E402
+cmod.init_db()
+dispmod.init_db()
 recmod.RECORDS.start()
 natmod.WATCH._on_alert = _persist_alert
 natmod.WATCH.start()
@@ -327,4 +344,81 @@ def alerts(after_id=0, limit=100):
 
 def alert_ack(alert_id, who):
     storemod.ack_national_alert(alert_id, who)
+    return {"ok": True}
+
+
+# ---- emergency dispatch, responder directory, notifications, advisories ----
+def _site_for_dispatch(p):
+    """Resolve the target: a monitored site id, or an ad-hoc place (lat/lon)."""
+    sid = p.get("site_id")
+    if sid and sid != "adhoc":
+        snap = natmod.WATCH.get()
+        row = next((r for r in snap["sites"] if r["id"] == sid), None)
+        if row:
+            return dict(row)
+    site = p.get("site") or {}
+    if site.get("lat") is not None:
+        return dict(site)
+    return None
+
+
+def dispatch_send(p, user):
+    site = _site_for_dispatch(p or {})
+    if site is None:
+        return None
+    if p.get("band"):
+        site["band"] = p["band"]
+    audience = [a for a in (p.get("audience") or ["responders"]) if a in ("responders", "public")]
+    channels = p.get("channels") or ["inapp", "email", "sms", "telegram", "advisory", "cellbroadcast"]
+    return dispmod.send(site, audience, channels, (user or {}).get("name", "operator"))
+
+
+def dispatch_preview(p):
+    site = _site_for_dispatch(p or {})
+    if site is None:
+        return None
+    if p.get("band"):
+        site["band"] = p["band"]
+    r = cmod.responders_for(site.get("state", ""), site.get("district"))
+    return {"messages": dispmod.build_messages(site, "operator"),
+            "responders": {"ndrf": r["ndrf"], "team": r["team"], "national": r["national"],
+                           "district_roles": r["district_roles"],
+                           "users": [{k: u.get(k) for k in ("name", "role", "district", "email", "phone", "telegram")} for u in r["users"]]},
+            "channels": dispmod.channel_status()}
+
+
+def dispatch_log():
+    return {"dispatches": dispmod.log(), "channels": dispmod.channel_status()}
+
+
+def contacts_list(state=None):
+    return {"contacts": cmod.list_all(state), "kinds": cmod.KINDS,
+            "national": cmod.SEED["national"], "ndrf": cmod.SEED["ndrf"],
+            "district_roles": cmod.SEED["district_roles"]}
+
+
+def contacts_add(d, user):
+    return {"id": cmod.add(d or {}, (user or {}).get("name", "operator"))}
+
+
+def contacts_delete(cid):
+    cmod.delete(cid)
+    return {"ok": True}
+
+
+def notifications(user, after_id=0):
+    return {"notifications": dispmod.notifications_for(user["id"], after_id)}
+
+
+def notification_read(user, nid):
+    dispmod.mark_read(user["id"], nid)
+    return {"ok": True}
+
+
+def public_advisories():
+    return {"advisories": dispmod.active_advisories()}
+
+
+def advisory_withdraw(aid):
+    dispmod.withdraw_advisory(aid)
     return {"ok": True}

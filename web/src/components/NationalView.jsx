@@ -4,6 +4,7 @@ import { useLang } from '../i18n.jsx'
 import IndiaMap, { TYPE_COLOR } from './IndiaMap.jsx'
 import RainChart from './RainChart.jsx'
 import Icon from './Icons.jsx'
+import DispatchPanel from './DispatchPanel.jsx'
 
 const RANK = { GREEN: 0, YELLOW: 1, ORANGE: 2, RED: 3 }
 
@@ -26,6 +27,7 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
   const [drillBusy, setDrillBusy] = useState(false)
   const [capText, setCapText] = useState('')
   const [showRec, setShowRec] = useState(false)
+  const [dispatchFor, setDispatchFor] = useState(null)
   const [records, setRecords] = useState(null)
 
   const load = async () => {
@@ -224,6 +226,7 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
           </div>
 
           <div className="alertbar">
+            <button className="danger" onClick={() => setDispatchFor(focus)}><Icon name="send" size={13} /> {t('nat_dispatch')}</button>
             <button onClick={() => draftCap(focus)}>{t('nat_cap')}</button>
             {sel && <button onClick={() => drill(false)} disabled={drillBusy}>{t('nat_drill')}</button>}
             {sel && sel.drill && <button onClick={() => drill(true)} disabled={drillBusy}>{t('nat_drill_clear')}</button>}
@@ -235,6 +238,7 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
       )}
 
       {snap && <p className="muted" style={{ marginTop: 14 }}>{t('nat_sources')}: {snap.sources.join(' · ')}</p>}
+      {dispatchFor && <DispatchPanel target={dispatchFor} onClose={() => setDispatchFor(null)} />}
     </main>
   )
 }

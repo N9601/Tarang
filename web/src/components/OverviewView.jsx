@@ -58,7 +58,7 @@ export default function OverviewView({ user, feed, go, onOpenSite }) {
         <Kpi icon="user" label={t('nat_pop_risk')} value={snap ? fmt(snap.summary.people_at_risk) : '—'} />
         <Kpi icon="bell" tone={feed.unread ? 'red' : ''} label={t('ov_unacked')} value={feed.unread} sub={t('ov_total_alerts', feed.alerts.length)} />
         <Kpi icon="history" label={t('ov_records')} value={rec ? rec.count : '—'} sub={rec ? t('ov_rec_deaths', fmt(rec.deaths)) : ''} />
-        <Kpi icon="shield" tone={mineWorst === 'GREEN' ? 'green' : mineWorst.toLowerCase()} label={t('ov_my_state', user?.state || '—')} value={mine.length ? mineWorst : '—'} sub={mine.length ? t('ov_my_sites', mine.length) : ''} />
+        <Kpi icon="shield" tone={mineWorst === 'GREEN' ? 'green' : mineWorst.toLowerCase()} label={t('ov_cov', user?.state || '—')} value={mine.length ? mineWorst : (user?.state ? 'GREEN' : '—')} sub={mine.length ? t('ov_my_sites', mine.length) : t('ov_cov_set')} />
       </div>
 
       <div className="ov-grid">

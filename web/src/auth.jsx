@@ -43,7 +43,8 @@ export function AuthProvider({ children }) {
     try { await api.logout() } catch {}
     clear()
   }
-  return <Ctx.Provider value={{ user, ready, login, signup, logout }}>{children}</Ctx.Provider>
+  function updateUser(u) { persist(u); setUser(u) }
+  return <Ctx.Provider value={{ user, ready, login, signup, logout, updateUser }}>{children}</Ctx.Provider>
 }
 
 export const useAuth = () => useContext(Ctx)

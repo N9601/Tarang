@@ -27,8 +27,31 @@ function beep() {
 export function useAlerts(enabled, user) {
   const [alerts, setAlerts] = useState([])
   const [toasts, setToasts] = useState([])
+  const [notes, setNotes] = useState([])          // personal in-app notifications
   const lastId = useRef(0)
   const primed = useRef(false)
+  const lastNote = useRef(0)
+  const notesPrimed = useRef(false)
+
+  // dispatch notifications addressed to this user (real channel)
+  const pollNotes = useCallback(async () => {
+    try {
+      const d = await api.notifications(notesPrimed.current ? lastNote.current : 0)
+      const fresh = d.notifications || []
+      if (fresh.length) {
+        lastNote.current = Math.max(lastNote.current, ...fresh.map(n => n.id))
+        if (notesPrimed.current) {
+          setNotes(p => [...fresh, ...p])
+          setToasts(p => [...fresh.slice(0, 3).map(n => ({ id: 'n' + n.id, note: true, band: n.band || 'RED', name: n.title, text: n.text, site_id: n.site_id, nid: n.id })), ...p].slice(0, 5))
+          if (getPrefs().sound) beep()
+          if ('Notification' in window && Notification.permission === 'granted') {
+            for (const n of fresh.slice(0, 2)) { try { new Notification(n.title, { body: n.text, tag: 'tarang-n' + n.id }) } catch {} }
+          }
+        } else setNotes(fresh)
+      }
+      notesPrimed.current = true
+    } catch {}
+  }, [])
 
   const poll = useCallback(async () => {
     try {
@@ -63,10 +86,10 @@ export function useAlerts(enabled, user) {
 
   useEffect(() => {
     if (!enabled) return
-    poll()
-    const t = setInterval(poll, 8000)
+    poll(); pollNotes()
+    const t = setInterval(() => { poll(); pollNotes() }, 8000)
     return () => clearInterval(t)
-  }, [enabled, poll])
+  }, [enabled, poll, pollNotes])
 
   const dismiss = (id) => setToasts(p => p.filter(t => t.id !== id))
   const ack = async (id) => {
@@ -74,8 +97,13 @@ export function useAlerts(enabled, user) {
     setAlerts(p => p.map(a => a.id === id ? { ...a, ack: 1 } : a))
     dismiss(id)
   }
-  const unread = alerts.filter(a => !a.ack).length
-  return { alerts, toasts, unread, dismiss, ack, refresh: poll }
+  const readNote = async (nid) => {
+    try { await api.notificationRead(nid) } catch {}
+    setNotes(p => p.map(n => n.id === nid ? { ...n, is_read: 1 } : n))
+    dismiss('n' + nid)
+  }
+  const unread = alerts.filter(a => !a.ack).length + notes.filter(n => !n.is_read).length
+  return { alerts, notes, toasts, unread, dismiss, ack, readNote, refresh: () => { poll(); pollNotes() } }
 }
 
 export function askNotificationPermission() {

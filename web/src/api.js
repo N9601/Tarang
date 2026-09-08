@@ -61,6 +61,18 @@ export const api = {
   records: () => jget('/api/national/records'),
   recordsRefresh: () => jpost('/api/national/records/refresh'),
   publicSummary: () => jget('/api/public/summary'),
+  // profile, dispatch, directory, notifications, advisories
+  profile: (body) => jpost('/api/auth/profile', body),
+  dispatchPreview: (body) => jpost('/api/dispatch/preview', body),
+  dispatchSend: (body) => jpost('/api/dispatch/send', body),
+  dispatchLog: () => jget('/api/dispatch/log'),
+  contacts: (state) => jget('/api/contacts' + (state ? '?state=' + encodeURIComponent(state) : '')),
+  contactAdd: (body) => jpost('/api/contacts', body),
+  contactDelete: (id) => fetch('/api/contacts/' + id, { method: 'DELETE', headers: headers(false) }).then(handle),
+  notifications: (after = 0) => jget('/api/notifications?after=' + after),
+  notificationRead: (id) => jpost(`/api/notifications/${id}/read`),
+  publicAdvisories: () => jget('/api/public/advisories'),
+  advisoryWithdraw: (id) => jpost(`/api/advisories/${id}/withdraw`),
 }
 
 export const BAND = {
