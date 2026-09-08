@@ -43,19 +43,21 @@ export default function Landing() {
             <a className="btn-ghost" href="#how">How it works</a>
           </div>
         </div>
-        <div className="hero-stats">
-          {STATS.map(([n, l]) => (
-            <div key={l} className="stat"><b>{n}</b><span>{l}</span></div>
-          ))}
-        </div>
+      </section>
+
+      <section className="statrow">
+        {STATS.map(([n, l]) => (
+          <div key={l} className="st"><b>{n}</b><span>{l}</span></div>
+        ))}
       </section>
 
       <section className="feat" id="how">
         <h2>What it does</h2>
-        <div className="feat-grid">
-          {FEATURES.map(([t, d]) => (
-            <div key={t} className="feat-card">
-              <h3>{t}</h3><p>{d}</p>
+        <div className="featlist">
+          {FEATURES.map(([t, d], i) => (
+            <div key={t} className="featrow">
+              <span className="fnum">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3>{t}</h3><p>{d}</p></div>
             </div>
           ))}
         </div>
