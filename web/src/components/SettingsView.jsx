@@ -6,7 +6,7 @@ import { api } from '../api.js'
 import { STATES } from '../states.js'
 
 export default function SettingsView({ user, onUpdate, onLogout }) {
-  const { t, lang, toggle } = useLang()
+  const { t, lang, toggle, nextLabel, langName } = useLang()
   const [p, setP] = useState(getPrefs())
   const [perm, setPerm] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'unsupported')
   const [pf, setPf] = useState({ state: user?.state || '', district: user?.district || '', phone: user?.phone || '', organisation: user?.organisation || '', telegram: user?.telegram || '' })
@@ -79,8 +79,8 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
       <section className="panel">
         <div className="panel-h"><h4><Icon name="globe" size={15} /> {t('st_lang')}</h4></div>
         <div className="setrow static">
-          <span><b>{lang === 'en' ? 'English' : 'हिंदी'}</b><small>{t('st_lang_d')}</small></span>
-          <span className="setacts"><button className="btn-ghost sm" onClick={toggle}>{lang === 'en' ? 'हिंदी' : 'English'}</button></span>
+          <span><b>{langName}</b><small>{t('st_lang_d')}</small></span>
+          <span className="setacts"><button className="btn-ghost sm" onClick={toggle}>{nextLabel}</button></span>
         </div>
       </section>
 

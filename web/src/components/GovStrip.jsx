@@ -4,7 +4,7 @@ import { useLang } from '../i18n.jsx'
 // Government-portal style utility strip + tricolour rule, with the classic
 // language toggle. Generic by design: no real emblem, prototype notice always on.
 export default function GovStrip() {
-  const { lang, toggle, t } = useLang()
+  const { lang, toggle, nextLabel, langName, t } = useLang()
   return (
     <>
       <div className="govstrip">
@@ -12,7 +12,7 @@ export default function GovStrip() {
         <span className="gs-r">
           {t('strip_right')}
           <button className="langbtn" onClick={toggle}>
-            {lang === 'en' ? 'हिंदी' : 'English'}
+            {nextLabel}
           </button>
         </span>
       </div>

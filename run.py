@@ -28,6 +28,29 @@ URL = "http://127.0.0.1:8081"
 MYSQL_DSN = "mysql://tarang:tarang_local@127.0.0.1/tarang"
 
 
+def load_secrets():
+    """Read key=value lines from secrets.env (gitignored) into the environment.
+
+    Keeps SMTP and gateway credentials out of the repository and off the
+    command line. Anything already set in the environment wins.
+    """
+    path = os.path.join(ROOT, "secrets.env")
+    if not os.path.exists(path):
+        return
+    n = 0
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k, v = k.strip(), v.strip().strip('"').strip("'")
+        if k and v and not os.environ.get(k):
+            os.environ[k] = v
+            n += 1
+    if n:
+        print(f"  secrets.env: loaded {n} setting(s)")
+
+
 def ensure_pickle():
     if os.path.exists(PICKLE):
         return
@@ -71,6 +94,7 @@ def pick_database():
 
 
 def main():
+    load_secrets()
     ensure_pickle()
     pick_database()
     if not os.path.exists(DIST):

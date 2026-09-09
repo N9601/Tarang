@@ -38,7 +38,7 @@ const VALLEY = [
 
 export default function Dashboard() {
   const { user, logout, updateUser } = useAuth()
-  const { t, lang, toggle } = useLang()
+  const { t, lang, toggle, nextLabel, langName } = useLang()
   const nav = useNavigate()
   const [tab, setTab] = useState(() => { try { return localStorage.getItem('tarang_tab') || 'overview' } catch { return 'overview' } })
   const [vtab, setVtab] = useState('forecast')
@@ -95,7 +95,7 @@ export default function Dashboard() {
             <b style={{ color: 'var(--red)' }}>{status.summary.red}</b> RED · <b style={{ color: 'var(--orange)' }}>{status.summary.orange}</b> ORANGE · {status.summary.sites} {t('nat_sites')}
           </span>}
           <div className="top-r">
-            <button className="langbtn dark" onClick={toggle}>{lang === 'en' ? 'हिंदी' : 'English'}</button>
+            <button className="langbtn dark" onClick={toggle}>{nextLabel}</button>
             <button className="iconbtn" title={t('nav_alerts')} onClick={() => go('alerts')}>
               <Icon name="bell" />{feed.unread > 0 && <em className="badge">{feed.unread}</em>}
             </button>

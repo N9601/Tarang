@@ -19,7 +19,7 @@ const FAQ = [['q1', 'a1'], ['q2', 'a2'], ['q3', 'a3'], ['q4', 'a4']]
 const TYPE_COLOR = { flood: '#2f6fb5', flash_flood: '#0f8f8a', cloudburst: '#6b4bb8', landslide: '#a35a1f', glof: '#c62f34' }
 
 export default function Landing() {
-  const { t, lang, toggle } = useLang()
+  const { t, lang, toggle, nextLabel, langName } = useLang()
   const [pub, setPub] = useState(null)
   const [faq, setFaq] = useState(0)
   const [adv, setAdv] = useState([])
@@ -191,7 +191,7 @@ export default function Landing() {
           <div><h4>{t('gfi_h')}</h4><p>{t('gfi_p')}</p></div>
           <div>
             <h4>{t('ld_foot_links')}</h4>
-            <p><Link to="/login">{t('sign_in')}</Link> · <Link to="/signup">{t('ll_create')}</Link> · <a href="https://github.com/N9601/Tarang" target="_blank" rel="noreferrer">GitHub</a> · <button className="lnk light" onClick={toggle}>{lang === 'en' ? 'हिंदी' : 'English'}</button></p>
+            <p><Link to="/login">{t('sign_in')}</Link> · <Link to="/signup">{t('ll_create')}</Link> · <a href="https://github.com/N9601/Tarang" target="_blank" rel="noreferrer">GitHub</a> · <button className="lnk light" onClick={toggle}>{nextLabel}</button></p>
           </div>
         </div>
         <div className="gf-bar">

@@ -9,7 +9,7 @@ import { useLang } from '../i18n.jsx'
 // Public advisory board: the one page anyone in a danger area can open on a
 // phone. No sign-in. Both languages on every card. Refreshes by itself.
 export default function Advisories() {
-  const { t, lang, toggle } = useLang()
+  const { t, lang, toggle, nextLabel, nextLang } = useLang()
   const [d, setD] = useState(null)
   useEffect(() => {
     const load = () => api.publicAdvisories().then(setD).catch(() => setD({ advisories: [] }))
@@ -22,7 +22,7 @@ export default function Advisories() {
     <div className="site">
       <header className="lnav sticky"><div className="wrapx">
         <Link className="brand" to="/"><Logo size={30} /><span className="bl"><i>तरंग</i> TARANG</span></Link>
-        <div className="lnav-r"><button className="btn-ghost sm" onClick={toggle}>{lang === 'en' ? 'हिंदी' : 'English'}</button><Link className="btn-primary sm" to="/login">{t('sign_in')}</Link></div>
+        <div className="lnav-r"><button className="btn-ghost sm" onClick={toggle}>{nextLabel}</button><Link className="btn-primary sm" to="/login">{t('sign_in')}</Link></div>
       </div></header>
       <section className="advhero"><div className="wrapx">
         <span className="eyebrow">{t('ad_eyebrow')}</span>
@@ -40,14 +40,14 @@ export default function Advisories() {
           <article key={a.id} className="advcard" style={{ '--c': bandColor(a.band) }}>
             <div className="advcard-h">
               <span className="pill big" style={{ '--c': bandColor(a.band) }}>{a.band}</span>
-              <div><h2>{lang === 'hi' ? a.headline_hi : a.headline_en}</h2>
+              <div><h2>{a['headline_' + lang] || a.headline_en}</h2>
                 <span className="muted">{[a.name, a.district, a.state].filter(Boolean).join(', ')} · {t('ad_issued')} {(a.created_at || '').replace('T', ' ').slice(0, 16)} UTC · {a.issued_by}</span></div>
             </div>
             <h4>{t('ad_do')}</h4>
-            <ol>{(lang === 'hi' ? a.steps_hi : a.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ol>
-            <details><summary>{lang === 'hi' ? 'English' : 'हिंदी'}</summary>
-              <p><b>{lang === 'hi' ? a.headline_en : a.headline_hi}</b></p>
-              <ol>{(lang === 'hi' ? a.steps_en : a.steps_hi).map((s, i) => <li key={i}>{s}</li>)}</ol>
+            <ol>{(a['steps_' + lang] || a.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ol>
+            <details><summary>{nextLabel}</summary>
+              <p><b>{a['headline_' + nextLang] || a.headline_en}</b></p>
+              <ol>{(a['steps_' + nextLang] || a.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ol>
             </details>
           </article>
         ))}

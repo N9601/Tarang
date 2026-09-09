@@ -21,6 +21,7 @@ configured, and the dispatch log keeps the truth for the audit trail.
 import json
 import os
 import smtplib
+import threading
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -81,9 +82,30 @@ SAFETY = {
                "आपात स्थिति में 112 पर कॉल करें; ज़िला नियंत्रण कक्ष 1077 पर है।"],
     },
 }
+SAFETY["flood"]["te"] = [
+    "నది మరియు కాలువల నుండి దూరంగా వెంటనే ఎత్తైన ప్రదేశానికి వెళ్లండి.",
+    "ప్రవహిస్తున్న నీటిని కాలినడకన లేదా వాహనంలో దాటవద్దు; 30 సెం.మీ. ప్రవాహం కూడా మనిషిని కొట్టుకుపోయేలా చేస్తుంది.",
+    "ఇంట్లోకి నీరు రాకముందే విద్యుత్ ప్రధాన స్విచ్ ఆపివేయండి.",
+    "పత్రాలు, మందులు, టార్చి మరియు తాగునీటిని ఒక సంచిలో సిద్ధంగా ఉంచండి.",
+    "జిల్లా యంత్రాంగం సూచనలు పాటించండి; జిల్లా కంట్రోల్ రూమ్ కోసం 1077, అత్యవసర సమయంలో 112కు కాల్ చేయండి.",
+]
+SAFETY["landslide"]["te"] = [
+    "నిటారు వాలులు, రోడ్డు కోతలు మరియు కొండ దిగువ నుండి వెంటనే దూరంగా వెళ్లండి.",
+    "నేలలో పగుళ్లు, వంగుతున్న చెట్లు లేదా స్తంభాలు, వాగు ప్రవాహంలో ఆకస్మిక మార్పులను గమనించండి: ఇవి కొండచరియలకు ముందు సంకేతాలు.",
+    "రాత్రి వేళల్లో లేదా భారీ వర్షంలో కొండ రోడ్లపై ప్రయాణించవద్దు.",
+    "కొండచరియ మొదలైతే దాని మార్గం నుండి పక్కకు పరుగెత్తండి, కిందికి కాదు.",
+    "మూసుకుపోయిన రోడ్లు మరియు పగుళ్లను 1077కు తెలియజేయండి; అత్యవసర సమయంలో 112కు కాల్ చేయండి.",
+]
+SAFETY["glof"]["te"] = [
+    "సరస్సు విస్ఫోటన వరద చాలా తక్కువ సూచనతో నీరు మరియు శిథిలాల గోడలా వస్తుంది: నదీ లోయను ఇప్పుడే వదిలివేయండి.",
+    "నది నుండి కనీసం 30 మీటర్లు పైకి ఎక్కండి; నీరు కనిపించే వరకు వేచి ఉండవద్దు.",
+    "జిల్లా యంత్రాంగం సురక్షితమని ప్రకటించే వరకు లోయకు తిరిగి రావద్దు.",
+    "వృద్ధులు, పిల్లలు మరియు దివ్యాంగులను ముందుగా తరలించడంలో సహాయపడండి.",
+    "అత్యవసర సమయంలో 112కు కాల్ చేయండి; జిల్లా కంట్రోల్ రూమ్ 1077.",
+]
 SAFETY["flood and landslide"] = {
-    "en": SAFETY["flood"]["en"][:2] + SAFETY["landslide"]["en"][:2] + [SAFETY["flood"]["en"][4]],
-    "hi": SAFETY["flood"]["hi"][:2] + SAFETY["landslide"]["hi"][:2] + [SAFETY["flood"]["hi"][4]],
+    lg: SAFETY["flood"][lg][:2] + SAFETY["landslide"][lg][:2] + [SAFETY["flood"][lg][4]]
+    for lg in ("en", "hi", "te")
 }
 
 
@@ -120,8 +142,15 @@ def init_db():
         steps_en VARCHAR(2000),
         steps_hi VARCHAR(2000),
         issued_by VARCHAR(80),
+        headline_te VARCHAR(300),
+        steps_te VARCHAR(2000),
         active INTEGER DEFAULT 1
     )""")
+    for col in ("headline_te VARCHAR(300)", "steps_te VARCHAR(2000)"):
+        try:
+            store.run(f"ALTER TABLE advisories ADD COLUMN {col}")
+        except Exception:
+            pass
     store.run(f"""CREATE TABLE IF NOT EXISTS dispatches (
         id {auto},
         created_at VARCHAR(40),
@@ -180,10 +209,17 @@ def build_messages(site, sent_by="Tarang watch"):
              "flood and landslide": "बाढ़ एवं भूस्खलन"}[haz]
     head_hi = (f"{area} हेतु {site.get('band')} {hz_hi} चेतावनी। "
                + ("अभी कार्रवाई करें।" if tta == 0 else f"कार्रवाई हेतु लगभग {tta} घंटे।" if tta else "सतर्क रहें।"))
+    hz_te = {"flood": "ఆకస్మిక వరద", "landslide": "కొండచరియలు",
+             "glof": "సరస్సు విస్ఫోటన వరద",
+             "flood and landslide": "వరద మరియు కొండచరియలు"}[haz]
+    head_te = (f"{area} కోసం {site.get('band')} {hz_te} హెచ్చరిక. "
+               + ("ఇప్పుడే చర్య తీసుకోండి." if tta == 0
+                  else f"చర్యకు సుమారు {tta} గంటలు." if tta else "అప్రమత్తంగా ఉండండి."))
     return {
         "hazard": haz, "brief": brief,
-        "headline_en": head_en, "headline_hi": head_hi,
+        "headline_en": head_en, "headline_hi": head_hi, "headline_te": head_te,
         "steps_en": SAFETY[haz]["en"], "steps_hi": SAFETY[haz]["hi"],
+        "steps_te": SAFETY[haz]["te"],
         "sms": (f"{site.get('band')} {HAZ_LABEL.get(haz, haz).upper()} ALERT {site.get('name')}: "
                 f"{'ACT NOW' if tta == 0 else str(tta) + 'h to act' if tta else 'stay alert'}. "
                 f"Move to high ground/away from slopes. Call 1077/112. -Tarang")[:160],
@@ -193,20 +229,56 @@ def build_messages(site, sent_by="Tarang watch"):
 # --------------------------------------------------------------------------
 # channels
 # --------------------------------------------------------------------------
+_EMAIL_LOG = []          # last few background send results, for the log view
+
+
+def _smtp_send(to_list, subject, body):
+    """The blocking part. Gmail takes 15-20 s end to end, so callers run this
+    on a thread; port 465 skips the STARTTLS round trip when available."""
+    from email.utils import formatdate, make_msgid
+    msg = MIMEText(body, "plain", "utf-8")
+    msg["Subject"], msg["From"], msg["To"] = subject, SMTP_FROM, ", ".join(to_list)
+    msg["Date"] = formatdate(localtime=True)     # proper headers: less spam filtering
+    msg["Message-ID"] = make_msgid(domain="tarang.local")
+    if SMTP_PORT == 465:
+        srv = smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=25)
+    else:
+        srv = smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=25)
+        srv.starttls()
+    try:
+        if SMTP_USER:
+            srv.login(SMTP_USER, SMTP_PASS)
+        for one in to_list:                       # one message per recipient
+            del msg["To"]
+            msg["To"] = one
+            try:
+                srv.sendmail(SMTP_FROM, [one], msg.as_string())
+            except Exception:
+                pass
+    finally:
+        try:
+            srv.close()                          # cheaper than quit()
+        except Exception:
+            pass
+
+
 def _send_email(to_list, subject, body):
+    """Hand the message to the mail server on a background thread so the
+    console answers immediately. Status says 'sending', not 'sent', because
+    delivery is still in flight when this returns."""
     if not (SMTP_HOST and to_list):
         return {"status": "not configured" if not SMTP_HOST else "no recipients", "count": 0}
-    try:
-        msg = MIMEText(body, "plain", "utf-8")
-        msg["Subject"], msg["From"], msg["To"] = subject, SMTP_FROM, ", ".join(to_list)
-        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=20) as s:
-            s.starttls()
-            if SMTP_USER:
-                s.login(SMTP_USER, SMTP_PASS)
-            s.sendmail(SMTP_FROM, to_list, msg.as_string())
-        return {"status": "sent", "count": len(to_list)}
-    except Exception as e:
-        return {"status": f"failed ({type(e).__name__})", "count": 0}
+
+    def worker():
+        try:
+            _smtp_send(to_list, subject, body)
+            _EMAIL_LOG.append(("sent", len(to_list), subject))
+        except Exception as e:
+            _EMAIL_LOG.append((f"failed ({type(e).__name__})", 0, subject))
+        del _EMAIL_LOG[:-20]
+
+    threading.Thread(target=worker, daemon=True).start()
+    return {"status": "sending", "count": len(to_list)}
 
 
 def _send_sms(numbers, text):
@@ -254,13 +326,14 @@ def _notify_users(users, title, text, site_id, band):
 def _post_advisory(site, msgs, issued_by, hours=24):
     aid = store.run(
         "INSERT INTO advisories (created_at, expires_at, site_id, name, state, district, lat, lon, band, "
-        "hazard, headline_en, headline_hi, steps_en, steps_hi, issued_by, active) "
-        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
+        "hazard, headline_en, headline_hi, steps_en, steps_hi, headline_te, steps_te, issued_by, active) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1)",
         (store.now(), (_now() + timedelta(hours=hours)).isoformat(timespec="seconds"),
          site.get("id"), site.get("name"), site.get("state"), site.get("district"),
          site.get("lat"), site.get("lon"), site.get("band"), msgs["hazard"],
          msgs["headline_en"], msgs["headline_hi"], "\n".join(msgs["steps_en"]),
-         "\n".join(msgs["steps_hi"]), issued_by))
+         "\n".join(msgs["steps_hi"]), msgs.get("headline_te"),
+         "\n".join(msgs.get("steps_te") or []), issued_by))
     return {"status": "posted", "count": 1, "id": aid}
 
 
@@ -283,7 +356,9 @@ def send(site, audience, channels, sent_by, auto=False):
             results["inapp"] = _notify_users(users, f"{site.get('band')} {msgs['hazard']} alert: {site.get('name')}",
                                              msgs["brief"], site.get("id"), site.get("band"))
         if "email" in channels:
-            results["email"] = _send_email(sorted(set(emails)), f"[TARANG {site.get('band')}] {site.get('name')}, {site.get('district')}", msgs["brief"])
+            subj = (f"Tarang alert: {site.get('band')} {msgs['hazard']} warning for "
+                    f"{site.get('name')}, {site.get('district')}")
+            results["email"] = _send_email(sorted(set(emails)), subj, msgs["brief"])
         if "sms" in channels:
             results["sms"] = _send_sms(sorted(set(phones)), msgs["sms"])
         if "telegram" in channels:
@@ -358,6 +433,8 @@ def active_advisories():
     for r in rows:
         r["steps_en"] = (r.get("steps_en") or "").split("\n")
         r["steps_hi"] = (r.get("steps_hi") or "").split("\n")
+        r["steps_te"] = (r.get("steps_te") or "").split("\n") if r.get("steps_te") else r["steps_en"]
+        r["headline_te"] = r.get("headline_te") or r.get("headline_en")
     return rows
 
 

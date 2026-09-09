@@ -144,10 +144,10 @@ export default function DispatchView({ user, onOpenSite }) {
             <div key={a.id} className="dlog" style={{ '--c': bandColor(a.band) }}>
               <div className="dlog-h">
                 <span className="pill" style={{ '--c': bandColor(a.band) }}>{a.band}</span>
-                <b>{lang === 'hi' ? a.headline_hi : a.headline_en}</b>
+                <b>{a['headline_' + lang] || a.headline_en}</b>
                 <span className="muted ac-time">{t('dv_until')} {(a.expires_at || '').replace('T', ' ').slice(0, 16)} UTC · {a.issued_by}</span>
               </div>
-              <ul className="advsteps">{(lang === 'hi' ? a.steps_hi : a.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ul>
+              <ul className="advsteps">{(a['steps_' + lang] || a.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ul>
               <div className="alertbar" style={{ marginTop: 6 }}>
                 <button onClick={async () => { await api.advisoryWithdraw(a.id); load() }}>{t('dv_withdraw')}</button>
               </div>

@@ -107,8 +107,8 @@ export default function DispatchPanel({ target, onClose, onSent }) {
                   <div className="dp-msg"><small>{t('dp_brief')}</small><p>{m.brief}</p></div>
                   <div className="dp-msg"><small>{t('dp_sms_txt')}</small><p>{m.sms}</p></div>
                   <div className="dp-msg pub"><small>{t('dp_public_txt')}</small>
-                    <p><b>{lang === 'hi' ? m.headline_hi : m.headline_en}</b></p>
-                    <ul>{(lang === 'hi' ? m.steps_hi : m.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ul>
+                    <p><b>{m['headline_' + lang] || m.headline_en}</b></p>
+                    <ul>{(m['steps_' + lang] || m.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ul>
                   </div>
                 </div>
               )}
