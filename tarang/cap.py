@@ -23,9 +23,15 @@ _BANDS = {
 }
 
 
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+
+
 def _iso(t):
-    # CAP wants an offset; use IST (+05:30), India's civil time.
-    return t.strftime("%Y-%m-%dT%H:%M:%S+05:30")
+    # CAP wants an offset; use IST (+05:30), India's civil time. Convert rather
+    # than relabel, so a server clock in UTC (or anywhere else) stays correct.
+    if t.tzinfo is None:
+        t = t.astimezone()                     # naive means local wall time
+    return t.astimezone(IST).isoformat(timespec="seconds")
 
 
 def build_cap(name, lat, lon, population, warning, scenario_label,
@@ -37,7 +43,7 @@ def build_cap(name, lat, lon, population, warning, scenario_label,
     """
     band = warning.get("alert", "GREEN")
     severity, urgency, certainty, instruction = _BANDS.get(band, _BANDS["GREEN"])
-    sent = sent or dt.datetime.now()
+    sent = sent or dt.datetime.now(IST)
     lead = float(warning.get("lead_time_min", 0))
     expires = sent + dt.timedelta(hours=6)
 
