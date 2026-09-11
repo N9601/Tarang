@@ -479,6 +479,8 @@ def locate(query=None, lat=None, lon=None):
         name = h.get("name", query)
         admin = ", ".join(x for x in (h.get("admin2"), h.get("admin1")) if x)
     else:
+        # query-string coordinates arrive as text; the label below formats them
+        lat, lon = float(lat), float(lon)
         admin = ""
     wx = fetch_weather([(float(lat), float(lon))])[0]
     elev = wx.get("elevation") or 0
