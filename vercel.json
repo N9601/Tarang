@@ -6,7 +6,7 @@
     "api/index.py": {
       "memory": 1024,
       "maxDuration": 30,
-      "includeFiles": "{tarang/**,data/engine_mandakini.pkl,data/imerg_2013.npz}"
+      "includeFiles": "{tarang/**,data/engine_mandakini.pkl,data/imerg_2013.npz,data/contacts.json,data/india_sites.json,data/india_disasters_seed.json}"
     }
   },
   "rewrites": [

@@ -1,1 +1,11 @@
 numpy>=1.24
+# local server (app/server.py); also provides werkzeug, used for password hashing
+flask>=2.3
+# situation-report PDF (tarang/report.py, imported by the service layer)
+reportlab>=3.6
+# flood-extent overlay PNG (tarang/inundate.py)
+pillow>=9.0
+# live GPM IMERG ingestion (tarang/rainfall.py)
+requests>=2.28
+# optional: MySQL storage instead of SQLite (TARANG_DB=mysql://...)
+# pymysql>=1.0
