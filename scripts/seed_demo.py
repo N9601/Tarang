@@ -15,7 +15,14 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tarang"))
-os.environ.setdefault("TARANG_DB", "mysql://tarang:tarang_local@127.0.0.1/tarang")
+sys.path.insert(0, ROOT)
+
+# Pick storage exactly as the launcher does (secrets.env, then TARANG_DB, then a
+# reachable local MySQL, else SQLite), so the demo data lands in the database
+# the app will actually open.
+import run as launcher   # noqa: E402
+launcher.load_secrets()
+launcher.pick_database()
 
 import store      # noqa: E402
 import contacts   # noqa: E402
