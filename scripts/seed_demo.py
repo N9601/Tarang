@@ -2,7 +2,7 @@
 Prepare a clean, populated state for a demonstration.
 
     python3 scripts/seed_demo.py            # set up
-    python3 scripts/seed_demo.py --reset    # clear drills and advisories only
+    python3 scripts/seed_demo.py --reset    # withdraw active advisories only
 
 Adds responder contacts using ONLY genuine public numbers (the national and
 per-district toll-free lines that exist in every state), so the dispatch panel
@@ -26,6 +26,7 @@ launcher.pick_database()
 
 import store      # noqa: E402
 import contacts   # noqa: E402
+import dispatch   # noqa: E402
 import users      # noqa: E402
 
 DEMO_EMAIL = "demo@tarang.local"
@@ -59,13 +60,16 @@ def reset():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reset", action="store_true", help="only clear drills/advisories")
+    ap.add_argument("--reset", action="store_true",
+                    help="only withdraw active advisories (drills live in the running "
+                         "server; clear them from the console)")
     ap.add_argument("--state", default=DEMO_STATE)
     ap.add_argument("--district", default=DEMO_DISTRICT)
     args = ap.parse_args()
 
     users.init_db()
     contacts.init_db()
+    dispatch.init_db()                      # the advisories table reset() clears
 
     if args.reset:
         reset()
