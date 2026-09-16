@@ -54,7 +54,7 @@ export default function Landing() {
       {adv.length > 0 && (
         <Link to="/advisories" className="advstrip">
           <span className="pill" style={{ '--c': '#c62f34' }}>{t('ad_live', adv.length)}</span>
-          <span>{lang === 'hi' ? adv[0].headline_hi : adv[0].headline_en}</span>
+          <span>{adv[0]['headline_' + lang] || adv[0].headline_en}</span>
           <Icon name="chevron" size={14} />
         </Link>
       )}
