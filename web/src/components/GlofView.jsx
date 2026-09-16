@@ -7,10 +7,11 @@ export default function GlofView({ settlements }) {
   const [source, setSource] = useState('Kedarnath')
   const [busy, setBusy] = useState(false)
   const [d, setD] = useState(null)
+  const [err, setErr] = useState('')
 
   async function run() {
-    setBusy(true)
-    setD(await api.glof({ source }))
+    setBusy(true); setErr('')
+    try { setD(await api.glof({ source })) } catch (e) { setErr(e.message) }
     setBusy(false)
   }
 
@@ -32,6 +33,7 @@ export default function GlofView({ settlements }) {
         </button>
       </div>
 
+      {err && <div className="banner RED" style={{ marginTop: 14 }}><span>{err}</span></div>}
       {d && (
         <>
           <p className="muted" style={{ marginBottom: 6 }}>{t('gl_note')}</p>

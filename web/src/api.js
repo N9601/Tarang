@@ -40,6 +40,7 @@ export const api = {
   dispatch: (body) => jpost('/api/dispatch', body),
   cap: async (body) => {
     const r = await fetch('/api/cap', { method: 'POST', headers: headers(), body: JSON.stringify(body) })
+    if (!r.ok) throw new Error((await r.text()) || r.statusText)
     return r.text()
   },
   // accounts

@@ -15,8 +15,10 @@ export default function HistoryView() {
     if (open === id) { setOpen(null); return }
     setOpen(id)
     if (!detail[id]) {
-      const d = await (await fetch('/api/history/' + id)).json()
-      setDetail(p => ({ ...p, [id]: d }))
+      try {
+        const d = await (await fetch('/api/history/' + id)).json()
+        setDetail(p => ({ ...p, [id]: d }))
+      } catch {}
     }
   }
 

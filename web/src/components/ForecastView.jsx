@@ -60,7 +60,7 @@ export default function ForecastView({ domain, settlements }) {
       setSel(r.settlements[0].settlement)
       setStatus(t('done_status', Math.round(performance.now() - t0), r.scenario.label))
     } catch (e) {
-      setStatus('Error: ' + e)
+      setStatus('Error: ' + e.message)
     }
     setBusy(false)
   }
@@ -68,7 +68,7 @@ export default function ForecastView({ domain, settlements }) {
   async function showCap() {
     if (cap) { setCap(null); return }
     const w = res.settlements.find(x => x.settlement === sel)
-    setCap(await api.cap({ ...w, scenario_label: res.scenario.label }))
+    try { setCap(await api.cap({ ...w, scenario_label: res.scenario.label })) } catch (e) { setStatus('Error: ' + e.message) }
     setCopied(false)
   }
 
@@ -84,18 +84,19 @@ export default function ForecastView({ domain, settlements }) {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       })
+      if (!r.ok) throw new Error(r.statusText || 'HTTP ' + r.status)
       const blob = await r.blob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url; a.download = 'tarang_sitrep.pdf'; a.click()
-      URL.revokeObjectURL(url)
-    } catch {}
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (e) { setStatus('Error: ' + e.message) }
     setReportBusy(false)
   }
 
   async function doDispatch() {
     const w = res.settlements.find(x => x.settlement === sel)
-    setDispatch(await api.dispatch({ settlement: sel, alert: w.alert }))
+    try { setDispatch(await api.dispatch({ settlement: sel, alert: w.alert })) } catch (e) { setStatus('Error: ' + e.message) }
   }
 
   async function toggleEvac() {

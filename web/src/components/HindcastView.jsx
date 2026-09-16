@@ -28,10 +28,11 @@ export default function HindcastView() {
   const { t } = useLang()
   const [busy, setBusy] = useState(false)
   const [d, setD] = useState(null)
+  const [err, setErr] = useState('')
 
   async function run() {
-    setBusy(true)
-    setD(await api.hindcast({ moisture: 0.8 }))
+    setBusy(true); setErr('')
+    try { setD(await api.hindcast({ moisture: 0.8 })) } catch (e) { setErr(e.message) }
     setBusy(false)
   }
 
@@ -47,6 +48,7 @@ export default function HindcastView() {
         </button>
       </div>
 
+      {err && <div className="banner RED" style={{ marginTop: 14 }}><span>{err}</span></div>}
       {d && (
         <>
           <div className="section-h">{t('caseA')}</div>

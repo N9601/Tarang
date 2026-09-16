@@ -32,6 +32,10 @@ export default function DispatchView({ user, onOpenSite }) {
     try { await api.contactAdd(f); setF({ ...f, org: '', role: '', name: '', phone: '', email: '', telegram: '', notes: '' }); load() } catch (ex) { setErr(ex.message) }
   }
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const act = async (fn) => {
+    setErr('')
+    try { await fn(); load() } catch (ex) { setErr(ex.message) }
+  }
 
   return (
     <main style={{ maxWidth: 1200 }}>
@@ -121,7 +125,7 @@ export default function DispatchView({ user, onOpenSite }) {
                 <div><b>{c.org || c.role}</b><span className="muted">{[c.role !== c.org ? c.role : '', c.name, c.district, c.state].filter(Boolean).join(' · ')}</span>
                   <span className="muted">{[c.phone, c.email, c.telegram ? 'tg:' + c.telegram : ''].filter(Boolean).join(' · ')}</span></div>
                 <span className="srcbadge">{t('kind_' + c.kind)}</span>
-                <button className="iconbtn sm" title={t('dv_remove')} onClick={async () => { await api.contactDelete(c.id); load() }}><Icon name="x" size={13} /></button>
+                <button className="iconbtn sm" title={t('dv_remove')} onClick={() => act(() => api.contactDelete(c.id))}><Icon name="x" size={13} /></button>
               </div>
             ))}
             <div className="panel-h" style={{ borderTop: '1px solid var(--line)' }}><h4><Icon name="globe" size={15} /> {t('dv_seed_h')}</h4></div>
@@ -139,6 +143,7 @@ export default function DispatchView({ user, onOpenSite }) {
         <section className="panel">
           <div className="panel-h"><h4><Icon name="alert" size={15} /> {t('dv_adv_h')}</h4>
             <a className="lnk" href="/advisories" target="_blank" rel="noreferrer">{t('dv_adv_public')} <Icon name="external" size={12} /></a></div>
+          {err && <p className="ferr" style={{ margin: '0 14px 12px' }}>{err}</p>}
           {adv && adv.advisories.length === 0 && <p className="muted pad">{t('dv_adv_none')}</p>}
           {adv && adv.advisories.map(a => (
             <div key={a.id} className="dlog" style={{ '--c': bandColor(a.band) }}>
@@ -149,7 +154,7 @@ export default function DispatchView({ user, onOpenSite }) {
               </div>
               <ul className="advsteps">{(a['steps_' + lang] || a.steps_en).map((s, i) => <li key={i}>{s}</li>)}</ul>
               <div className="alertbar" style={{ marginTop: 6 }}>
-                <button onClick={async () => { await api.advisoryWithdraw(a.id); load() }}>{t('dv_withdraw')}</button>
+                <button onClick={() => act(() => api.advisoryWithdraw(a.id))}>{t('dv_withdraw')}</button>
               </div>
             </div>
           ))}
