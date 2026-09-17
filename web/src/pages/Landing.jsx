@@ -129,7 +129,7 @@ export default function Landing() {
             {(pub?.records.recent || []).map(e => (
               <div key={e.id} className="tl">
                 <i style={{ background: TYPE_COLOR[e.type] || '#555' }} />
-                <div><b>{e.title}</b><span className="muted">{e.date} · {e.state}{e.deaths ? ` · ${fmt(e.deaths)} dead` : ''} · {e.source}</span></div>
+                <div><b>{e.title}</b><span className="muted">{e.date} · {e.state}{e.deaths ? ' · ' + t('n_dead', fmt(e.deaths)) : ''} · {e.source}</span></div>
               </div>
             ))}
             {!pub && <p className="muted">{t('ld_connecting')}</p>}

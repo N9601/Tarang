@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { MapContainer, TileLayer, CircleMarker, Tooltip, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import { bandColor } from '../api.js'
+import { useLang } from '../i18n.jsx'
 
 const RANK = { GREEN: 0, YELLOW: 1, ORANGE: 2, RED: 3 }
 export const TYPE_COLOR = {
@@ -23,6 +24,7 @@ function FlyTo({ target }) {
 // coloured by type), and the ad-hoc lookup (outlined marker).
 export default function IndiaMap({ sites = [], quakes = [], records = null, selected, adhoc,
   onSelect, onSelectRecord, height = 560, center = [22.8, 80.5], zoom = 5 }) {
+  const { t } = useLang()
   const sorted = [...sites].sort((a, b) => RANK[a.band] - RANK[b.band])
   const sel = sites.find(s => s.id === selected) || adhoc
   return (
@@ -36,7 +38,7 @@ export default function IndiaMap({ sites = [], quakes = [], records = null, sele
             pathOptions={{ color: '#fff', weight: 1, fillColor: TYPE_COLOR[r.type] || '#555', fillOpacity: 0.85 }}
             eventHandlers={{ click: () => onSelectRecord && onSelectRecord(r) }}>
             <Tooltip direction="top" offset={[0, -4]}>
-              <b>{r.title}</b><br />{r.date}{r.deaths ? ` · ${r.deaths} dead` : ''} · {r.source}
+              <b>{r.title}</b><br />{r.date}{r.deaths ? ' · ' + t('n_dead', r.deaths) : ''} · {r.source}
             </Tooltip>
           </CircleMarker>
         ))}
@@ -57,7 +59,7 @@ export default function IndiaMap({ sites = [], quakes = [], records = null, sele
               eventHandlers={{ click: () => onSelect && onSelect(s.id) }}>
               <Tooltip direction="top" offset={[0, -6]}>
                 <b>{s.name}</b> · {s.band}{s.hazards && s.hazards.length ? ' · ' + s.hazards.join('+') : ''}
-                {s.time_to_act_h != null ? ` · ${s.time_to_act_h === 0 ? 'now' : s.time_to_act_h + ' h'}` : ''}
+                {s.time_to_act_h != null ? ' · ' + (s.time_to_act_h === 0 ? t('nat_now') : t('nat_hours', s.time_to_act_h)) : ''}
               </Tooltip>
             </CircleMarker>
           )
@@ -73,7 +75,7 @@ export default function IndiaMap({ sites = [], quakes = [], records = null, sele
         {sites.length > 0 && ['RED', 'ORANGE', 'YELLOW', 'GREEN'].map(b => (
           <span key={b}><i style={{ background: bandColor(b) }} />{b.toLowerCase()}</span>
         ))}
-        {quakes.length > 0 && <span><i style={{ background: 'transparent', border: '2px solid #7a3e9d' }} />quake 72 h</span>}
+        {quakes.length > 0 && <span><i style={{ background: 'transparent', border: '2px solid #7a3e9d' }} />{t('map_quake')}</span>}
         {records && Object.entries(TYPE_COLOR).map(([k, c]) => (
           <span key={k}><i style={{ background: c, borderRadius: 1 }} />{k.replace('_', ' ')}</span>
         ))}

@@ -4,8 +4,8 @@ import 'leaflet/dist/leaflet.css'
 import { bandColor } from '../api.js'
 import { useLang } from '../i18n.jsx'
 
-const LEGEND = [['RED', 'severe'], ['ORANGE', 'significant'],
-  ['YELLOW', 'minor'], ['GREEN', 'none']]
+const LEGEND = [['RED', 'lg_severe'], ['ORANGE', 'lg_significant'],
+  ['YELLOW', 'lg_minor'], ['GREEN', 'nat_none']]
 
 function Fit({ bounds }) {
   const map = useMap()
@@ -109,8 +109,8 @@ export default function ValleyMap({ domain, settlements, warnings, storm,
         {warnings && <button className="mtbtn" onClick={play}>{t('play_wave')}</button>}
       </div>
       <div className="legend">
-        {LEGEND.map(([b, t]) => (
-          <span key={b}><i style={{ background: bandColor(b) }} />{t}</span>
+        {LEGEND.map(([b, k]) => (
+          <span key={b}><i style={{ background: bandColor(b) }} />{t(k)}</span>
         ))}
       </div>
     </div>

@@ -69,7 +69,7 @@ export default function OverviewView({ user, feed, go, onOpenSite }) {
             <div key={s.id} className="nrow" style={{ '--c': bandColor(s.band) }} onClick={() => onOpenSite(s.id)}>
               <span className="pill" style={{ '--c': bandColor(s.band) }}>{s.band}</span>
               <div className="nr-main"><b>{s.name}</b><span className="muted">{s.district}, {s.state} · {(s.hazards || []).join(' + ')}</span></div>
-              <div className="nr-nums"><span>{s.worst_24h} mm</span><span className={s.time_to_act_h === 0 ? 'urgent' : ''}>{s.time_to_act_h === 0 ? t('nat_now') : (s.time_to_act_h == null ? '—' : s.time_to_act_h + ' h')}</span></div>
+              <div className="nr-nums"><span>{s.worst_24h} mm</span><span className={s.time_to_act_h === 0 ? 'urgent' : ''}>{s.time_to_act_h === 0 ? t('nat_now') : (s.time_to_act_h == null ? '—' : t('nat_hours', s.time_to_act_h))}</span></div>
             </div>
           ))}
         </section>
@@ -95,7 +95,7 @@ export default function OverviewView({ user, feed, go, onOpenSite }) {
           {feed.alerts.slice(0, 5).map(a => (
             <div key={a.id} className={'nrow' + (a.ack ? ' dim' : '')} style={{ '--c': bandColor(a.band) }} onClick={() => onOpenSite(a.site_id)}>
               <span className="pill" style={{ '--c': bandColor(a.band) }}>{a.band}</span>
-              <div className="nr-main"><b>{a.name}</b><span className="muted">{a.hazard} · {(a.created_at || '').replace('T', ' ').slice(0, 16)} UTC{a.drill ? ' · drill' : ''}</span></div>
+              <div className="nr-main"><b>{a.name}</b><span className="muted">{a.hazard} · {(a.created_at || '').replace('T', ' ').slice(0, 16)} UTC{a.drill ? ' · ' + t('drill_tag') : ''}</span></div>
               <div className="nr-nums"><span>{a.ack ? <Icon name="check" size={13} /> : ''}</span></div>
             </div>
           ))}
@@ -106,7 +106,7 @@ export default function OverviewView({ user, feed, go, onOpenSite }) {
           {rec && rec.events.slice(0, 6).map(e => (
             <div key={e.id} className="nrow" onClick={() => go('records')}>
               <span className="tdot" style={{ background: TYPE_COLOR[e.type] }} />
-              <div className="nr-main"><b>{e.title}</b><span className="muted">{e.date} · {e.state}{e.deaths ? ` · ${fmt(e.deaths)} dead` : ''}</span></div>
+              <div className="nr-main"><b>{e.title}</b><span className="muted">{e.date} · {e.state}{e.deaths ? ' · ' + t('n_dead', fmt(e.deaths)) : ''}</span></div>
               <div className="nr-nums"><span className="srcbadge">{e.source}</span></div>
             </div>
           ))}

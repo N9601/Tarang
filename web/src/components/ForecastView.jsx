@@ -4,11 +4,11 @@ import ValleyMap from './ValleyMap.jsx'
 import { useLang } from '../i18n.jsx'
 import Hydrograph from './Hydrograph.jsx'
 
-// One-click demo scenarios: [label, rain mm, duration min, centre, soil %].
+// One-click demo scenarios: [label key, rain mm, duration min, centre, soil %].
 const PRESETS = [
-  ['2013-style cloudburst', 325, 360, 'Kedarnath', 80],
-  ['Heavy monsoon burst', 150, 90, 'Gaurikund', 70],
-  ['Localized storm, Sonprayag', 120, 60, 'Sonprayag', 50],
+  ['pr_2013', 325, 360, 'Kedarnath', 80],
+  ['pr_monsoon', 150, 90, 'Gaurikund', 70],
+  ['pr_local', 120, 60, 'Sonprayag', 50],
 ]
 
 export default function ForecastView({ domain, settlements }) {
@@ -60,7 +60,7 @@ export default function ForecastView({ domain, settlements }) {
       setSel(r.settlements[0].settlement)
       setStatus(t('done_status', Math.round(performance.now() - t0), r.scenario.label))
     } catch (e) {
-      setStatus('Error: ' + e.message)
+      setStatus(t('err_prefix') + e.message)
     }
     setBusy(false)
   }
@@ -68,7 +68,7 @@ export default function ForecastView({ domain, settlements }) {
   async function showCap() {
     if (cap) { setCap(null); return }
     const w = res.settlements.find(x => x.settlement === sel)
-    try { setCap(await api.cap({ ...w, scenario_label: res.scenario.label })) } catch (e) { setStatus('Error: ' + e.message) }
+    try { setCap(await api.cap({ ...w, scenario_label: res.scenario.label })) } catch (e) { setStatus(t('err_prefix') + e.message) }
     setCopied(false)
   }
 
@@ -90,13 +90,13 @@ export default function ForecastView({ domain, settlements }) {
       const a = document.createElement('a')
       a.href = url; a.download = 'tarang_sitrep.pdf'; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch (e) { setStatus('Error: ' + e.message) }
+    } catch (e) { setStatus(t('err_prefix') + e.message) }
     setReportBusy(false)
   }
 
   async function doDispatch() {
     const w = res.settlements.find(x => x.settlement === sel)
-    try { setDispatch(await api.dispatch({ settlement: sel, alert: w.alert })) } catch (e) { setStatus('Error: ' + e.message) }
+    try { setDispatch(await api.dispatch({ settlement: sel, alert: w.alert })) } catch (e) { setStatus(t('err_prefix') + e.message) }
   }
 
   async function toggleEvac() {
@@ -151,7 +151,7 @@ export default function ForecastView({ domain, settlements }) {
         <div className="presets">
           {PRESETS.map(p => (
             <button key={p[0]} className="chip" disabled={busy}
-              onClick={() => run(p)}>{p[0]}</button>
+              onClick={() => run(p)}>{t(p[0])}</button>
           ))}
         </div>
 
@@ -251,7 +251,7 @@ export default function ForecastView({ domain, settlements }) {
                   <button onClick={doDispatch}>{t('dispatch_btn')}</button>}
                 <button onClick={downloadReport} disabled={reportBusy}>
                   {reportBusy ? t('preparing') : t('sitrep')}</button>
-                <span className="muted">CAP for SACHET · SMS/cell-broadcast dispatch · SITREP</span>
+                <span className="muted">{t('cap_note')}</span>
               </div>
               {cap && <pre className="cap">{cap}</pre>}
               {dispatch && (

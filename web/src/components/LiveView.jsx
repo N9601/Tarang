@@ -55,7 +55,7 @@ export default function LiveView({ domain, settlements }) {
         <div className="live-ctrl">
           <button className="btn-primary sm" disabled={busy} onClick={() => ctrl('start')}>{t('start_sim')}</button>
           <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('start_imerg')}
-            title="NASA GPM IMERG Early run (needs Earthdata .netrc + network)">{t('live_imerg_btn')}</button>
+            title={t('live_imerg_tip')}>{t('live_imerg_btn')}</button>
           <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('stop')}>{t('pause')}</button>
           <button className="btn-ghost sm" disabled={busy} onClick={() => ctrl('reset')}>{t('reset')}</button>
           {st && <span className="live-clock">

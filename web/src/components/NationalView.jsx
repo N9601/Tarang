@@ -172,8 +172,8 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
                 <span className="muted">{s.district}, {s.state}{s.hazards?.length ? ' · ' + s.hazards.join(' + ') : ''}</span>
               </div>
               <div className="nr-nums">
-                <span title="worst 24 h rain">{s.worst_24h ?? 0} mm</span>
-                <span title="time to act" className={s.time_to_act_h === 0 ? 'urgent' : ''}>{ttaText(t, s.time_to_act_h)}</span>
+                <span title={t('nat_worst')}>{s.worst_24h ?? 0} mm</span>
+                <span title={t('nat_tta')} className={s.time_to_act_h === 0 ? 'urgent' : ''}>{ttaText(t, s.time_to_act_h)}</span>
               </div>
             </div>
           ))}
@@ -220,7 +220,7 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
                 <span className="tdot" style={{ background: TYPE_COLOR[e.type] || '#555' }} />
                 <span className="hdate">{e.date}</span>
                 <span className="htitle"><b>{e.title}</b>{e.note ? <small> {e.note}</small> : null}</span>
-                <span className="hmeta muted">{e.distance_km} km{e.deaths ? ` · ${fmt(e.deaths)} dead` : ''} · {e.source}</span>
+                <span className="hmeta muted">{e.distance_km} km{e.deaths ? ' · ' + t('n_dead', fmt(e.deaths)) : ''} · {e.source}</span>
               </div>
             ))}
           </div>

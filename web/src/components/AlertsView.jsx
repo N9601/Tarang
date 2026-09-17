@@ -46,12 +46,12 @@ export default function AlertsView({ feed, user, onOpenSite }) {
             <span className="pill" style={{ '--c': bandColor(a.band) }}>{a.band}</span>
             <b>{a.name}</b>
             <span className="muted">{a.district}, {a.state} · {a.hazard}</span>
-            {a.drill ? <span className="sim">DRILL</span> : null}
+            {a.drill ? <span className="sim">{t('drill_tag')}</span> : null}
             <span className="muted ac-time">{(a.created_at || '').replace('T', ' ').replace('+00:00', ' UTC')}</span>
           </div>
           <p className="ac-text">{a.text}</p>
           <div className="ac-meta">
-            <span>{t('nat_tta')}: <b>{a.time_to_act_h === 0 ? t('nat_now') : (a.time_to_act_h == null ? '—' : `${a.time_to_act_h} h`)}</b></span>
+            <span>{t('nat_tta')}: <b>{a.time_to_act_h === 0 ? t('nat_now') : (a.time_to_act_h == null ? '—' : t('nat_hours', a.time_to_act_h))}</b></span>
             <span>{t('nat_pop')}: <b>{fmt(a.pop || 0)}</b></span>
             <span>{t('nat_score')}: <b>{a.score}</b></span>
             <span className="ac-actions">

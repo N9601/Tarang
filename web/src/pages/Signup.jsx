@@ -53,7 +53,7 @@ export default function Signup() {
 
           <div className="frow">
             <div><label>{t('su_name')}</label>
-              <input value={f.name} onChange={set('name')} required placeholder="Full name" /></div>
+              <input value={f.name} onChange={set('name')} required placeholder={t('su_name')} /></div>
             <div><label>{t('su_phone')}</label>
               <input value={f.phone} onChange={set('phone')} placeholder="+91" /></div>
           </div>
@@ -67,14 +67,14 @@ export default function Signup() {
             {roles.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
           <label>{t('su_org')}</label>
-          <input value={f.organisation} onChange={set('organisation')} placeholder="e.g. SDMA Uttarakhand, NDRF 8th Bn" />
+          <input value={f.organisation} onChange={set('organisation')} placeholder={t('su_org_ph')} />
           <div className="frow">
             <div><label>{t('su_state')}</label>
               <select value={f.state} onChange={set('state')}>
                 {STATES.map(s => <option key={s} value={s}>{s}</option>)}
               </select></div>
             <div><label>{t('district')}</label>
-              <input value={f.district} onChange={set('district')} placeholder="District" /></div>
+              <input value={f.district} onChange={set('district')} placeholder={t('district')} /></div>
           </div>
 
           {err && <p className="ferr">{err}</p>}

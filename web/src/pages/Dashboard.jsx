@@ -124,8 +124,8 @@ export default function Dashboard() {
         {tab === 'dispatch' && <DispatchView user={user} onOpenSite={openSite} />}
         {tab === 'settings' && <SettingsView user={user} onUpdate={updateUser} onLogout={async () => { await logout(); nav('/') }} />}
 
-        {tab === 'valley' && err && <main><p className="muted">Backend not reachable: {err}</p></main>}
-        {tab === 'valley' && !err && !domain && <main><p className="muted">Loading the valley…</p></main>}
+        {tab === 'valley' && err && <main><p className="muted">{t('be_down')} {err}</p></main>}
+        {tab === 'valley' && !err && !domain && <main><p className="muted">{t('valley_loading')}</p></main>}
         {tab === 'valley' && !err && domain && vtab === 'forecast' && <ForecastView domain={domain} settlements={settlements} />}
         {tab === 'valley' && !err && domain && vtab === 'live' && <LiveView domain={domain} settlements={settlements} />}
         {tab === 'valley' && !err && domain && vtab === 'hindcast' && <HindcastView />}

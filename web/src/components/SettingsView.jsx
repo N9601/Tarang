@@ -23,7 +23,7 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
   }
   const test = () => {
     try {
-      if (Notification.permission === 'granted') new Notification('Tarang test alert', { body: t('st_test_body') })
+      if (Notification.permission === 'granted') new Notification(t('st_test_title'), { body: t('st_test_body') })
     } catch {}
   }
 
@@ -50,7 +50,7 @@ export default function SettingsView({ user, onUpdate, onLogout }) {
               <div><label>{t('su_org')}</label><input value={pf.organisation} onChange={setF('organisation')} /></div>
               <div><label>{t('su_phone')} ({t('st_for_sms')})</label><input value={pf.phone} onChange={setF('phone')} placeholder="+91 …" /></div>
             </div>
-            <label>Telegram chat id ({t('st_for_tg')})</label>
+            <label>{t('tg_chat')} ({t('st_for_tg')})</label>
             <input value={pf.telegram} onChange={setF('telegram')} placeholder={t('dv_tg_ph')} />
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 12 }}>
               <button className="btn-primary sm" type="submit">{t('st_save')}</button><span className="muted">{saved}</span>

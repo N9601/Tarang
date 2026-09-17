@@ -1,4 +1,4 @@
-// Lightweight bilingual layer (English / Hindi), the way government portals do
+// Lightweight language layer (English / Hindi / Telugu), the way government portals do
 // it: a toggle in the top strip, choice remembered. t(key) falls back to
 // English for anything untranslated, so partial coverage never breaks the UI.
 import { createContext, useContext, useState } from 'react'
@@ -263,6 +263,17 @@ const STR = {
     ll_badge: 'Prototype for SIH 2026 \u00b7 production uses government SSO (NIC Parichay)',
     disp_done: (n) => `Alert dispatched \u2014 ${n}`, sim_tag: 'SIMULATED',
     disp_reached: (r, p) => `${r} residents reached (of ${p}) via `,
+    // ---- strings that used to be hard-coded in components
+    n_dead: (d) => `${d} dead`, drill_tag: 'DRILL', auto_tag: 'AUTO',
+    be_down: 'Backend not reachable:', valley_loading: 'Loading the valley…', err_prefix: 'Error: ',
+    su_org_ph: 'e.g. SDMA Uttarakhand, NDRF 8th Bn',
+    dv_org_ph: 'e.g. DEOC Rudraprayag', dv_role_ph: 'e.g. Duty officer', tg_chat: 'Telegram chat id',
+    st_test_title: 'Tarang test alert',
+    pr_2013: '2013-style cloudburst', pr_monsoon: 'Heavy monsoon burst', pr_local: 'Localized storm, Sonprayag',
+    hv_event: (n) => `Event #${n}`, hv_centre: 'centre', hv_none: 'No alerts.',
+    live_imerg_tip: 'NASA GPM IMERG Early run (needs Earthdata .netrc + network)',
+    map_quake: 'quake 72 h', lg_severe: 'severe', lg_significant: 'significant', lg_minor: 'minor',
+    ch_obs: 'observed mm/h', ch_fc: 'forecast mm/h', ch_soil: 'soil moisture',
   },
   te: {
     strip_left: 'రాష్ట్ర మరియు జిల్లా విపత్తు నిర్వహణ సంస్థల కోసం ముందస్తు హెచ్చరిక వ్యవస్థ',
@@ -516,6 +527,16 @@ const STR = {
     hi_p: 'పర్యవేక్షించిన ప్రతి ఘటన మరియు జారీ చేసిన హెచ్చరికలు నమోదవుతాయి, తద్వారా వ్యవస్థ ఎవరికి, ఎప్పుడు, ఏమి హెచ్చరించిందో అధికారులు సమీక్షించవచ్చు.',
     storage: 'నిల్వ', recorded: (n) => `${n} ఘటనలు నమోదయ్యాయి`,
     no_events: 'ఇంకా ఘటనలు లేవు. ప్రత్యక్ష పర్యవేక్షణ ట్యాబ్‌లో సిమ్యులేషన్ అమలు చేయండి — పూర్తయ్యాక ఇక్కడ నమోదవుతుంది.',
+    n_dead: (d) => `${d} మృతి`, drill_tag: 'డ్రిల్', auto_tag: 'స్వయంచాలక',
+    be_down: 'బ్యాకెండ్ అందుబాటులో లేదు:', valley_loading: 'లోయ లోడ్ అవుతోంది…', err_prefix: 'లోపం: ',
+    su_org_ph: 'ఉదా. SDMA ఉత్తరాఖండ్, NDRF 8వ బెటాలియన్',
+    dv_org_ph: 'ఉదా. DEOC రుద్రప్రయాగ్', dv_role_ph: 'ఉదా. డ్యూటీ అధికారి', tg_chat: 'టెలిగ్రామ్ చాట్ ఐడీ',
+    st_test_title: 'తరంగ్ పరీక్ష హెచ్చరిక',
+    pr_2013: '2013 తరహా మేఘ విస్ఫోటనం', pr_monsoon: 'భారీ రుతుపవన వర్షం', pr_local: 'స్థానిక తుఫాను, సోన్‌ప్రయాగ్',
+    hv_event: (n) => `ఘటన #${n}`, hv_centre: 'కేంద్రం', hv_none: 'హెచ్చరికలు లేవు.',
+    live_imerg_tip: 'NASA GPM IMERG Early రన్ (Earthdata .netrc మరియు నెట్‌వర్క్ అవసరం)',
+    map_quake: 'భూకంపం 72 గం', lg_severe: 'తీవ్రం', lg_significant: 'గణనీయం', lg_minor: 'స్వల్పం',
+    ch_obs: 'నమోదైన mm/h', ch_fc: 'అంచనా mm/h', ch_soil: 'నేల తేమ',
   },
   hi: {
     strip_left: 'राज्य एवं जिला आपदा प्रबंधन प्राधिकरणों हेतु पूर्व-चेतावनी पहल',
@@ -792,6 +813,16 @@ const STR = {
     recorded: (n) => `${n} घटनाएँ दर्ज`,
     disp_done: (n) => `अलर्ट प्रेषित — ${n}`,
     disp_reached: (r, p) => `${r} निवासियों तक पहुँचा (कुल ${p}) — माध्यम: `,
+    n_dead: (d) => `${d} मृत`, drill_tag: 'ड्रिल', auto_tag: 'स्वचालित',
+    be_down: 'बैकएंड से संपर्क नहीं हो सका:', valley_loading: 'घाटी लोड हो रही है…', err_prefix: 'त्रुटि: ',
+    su_org_ph: 'उदा. SDMA उत्तराखंड, NDRF 8वीं बटालियन',
+    dv_org_ph: 'उदा. DEOC रुद्रप्रयाग', dv_role_ph: 'उदा. ड्यूटी अधिकारी', tg_chat: 'टेलीग्राम चैट id',
+    st_test_title: 'तरंग परीक्षण अलर्ट',
+    pr_2013: '2013 जैसा बादल-फटना', pr_monsoon: 'भारी मानसूनी वर्षा', pr_local: 'स्थानीय तूफ़ान, सोनप्रयाग',
+    hv_event: (n) => `घटना #${n}`, hv_centre: 'केंद्र', hv_none: 'कोई अलर्ट नहीं।',
+    live_imerg_tip: 'NASA GPM IMERG Early रन (Earthdata .netrc और नेटवर्क आवश्यक)',
+    map_quake: 'भूकंप 72 घंटे', lg_severe: 'गंभीर', lg_significant: 'उल्लेखनीय', lg_minor: 'मामूली',
+    ch_obs: 'दर्ज mm/h', ch_fc: 'पूर्वानुमान mm/h', ch_soil: 'मिट्टी-नमी',
   },
 }
 

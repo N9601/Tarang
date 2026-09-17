@@ -43,15 +43,15 @@ export default function HistoryView() {
         <div key={ev.id} className="evt">
           <div className="evt-h" onClick={() => toggle(ev.id)}>
             <span className="pill" style={{ '--c': bandColor(ev.worst_band) }}>{ev.worst_band}</span>
-            <b>Event #{ev.id}</b>
-            <span className="muted">{ev.source} · centre {ev.centre} ·
-              {' '}{fmt(ev.accum_mm)} mm · {ev.alert_count} alert{ev.alert_count !== 1 ? 's' : ''}</span>
+            <b>{t('hv_event', ev.id)}</b>
+            <span className="muted">{ev.source} · {t('hv_centre')} {ev.centre} ·
+              {' '}{fmt(ev.accum_mm)} mm · {t('n_alerts', ev.alert_count)}</span>
             <span className="muted evt-time">{(ev.created_at || '').replace('T', ' ').replace('+00:00', ' UTC')}</span>
             <span className="chev">{open === ev.id ? '▾' : '▸'}</span>
           </div>
           {open === ev.id && detail[ev.id] && (
             <div className="evt-body">
-              {detail[ev.id].alerts.length === 0 && <p className="muted">No alerts.</p>}
+              {detail[ev.id].alerts.length === 0 && <p className="muted">{t('hv_none')}</p>}
               {detail[ev.id].alerts.map((a, i) => (
                 <div key={i} className="alertrow" style={{ '--c': bandColor(a.band) }}>
                   <span className="at">{clock(a.clock_min)}</span>

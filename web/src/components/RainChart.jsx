@@ -1,8 +1,10 @@
 import React, { useEffect, useRef } from 'react'
+import { useLang } from '../i18n.jsx'
 
 // Hourly rainfall around "now": observed hours to the left (grey-blue),
 // forecast hours to the right (accent), soil moisture as a thin line.
 export default function RainChart({ series, hoursBack = 48, hoursAhead = 48 }) {
+  const { t: tr } = useLang()
   const ref = useRef(null)
   useEffect(() => {
     const c = ref.current
@@ -59,9 +61,9 @@ export default function RainChart({ series, hoursBack = 48, hoursAhead = 48 }) {
     <div>
       <canvas ref={ref} style={{ width: '100%', height: 200, display: 'block' }} />
       <div className="chart-key">
-        <span><i style={{ background: '#7d93b3' }} /> observed mm/h</span>
-        <span><i style={{ background: '#14417d' }} /> forecast mm/h</span>
-        <span><i style={{ background: '#b8862b', height: 2 }} /> soil moisture</span>
+        <span><i style={{ background: '#7d93b3' }} /> {tr('ch_obs')}</span>
+        <span><i style={{ background: '#14417d' }} /> {tr('ch_fc')}</span>
+        <span><i style={{ background: '#b8862b', height: 2 }} /> {tr('ch_soil')}</span>
       </div>
     </div>
   )

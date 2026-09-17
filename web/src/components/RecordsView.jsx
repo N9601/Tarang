@@ -101,7 +101,7 @@ export default function RecordsView({ onOpenSite }) {
                 <span className="muted">{e.date} · {[e.district, e.state].filter(Boolean).join(', ')} · {d.type_labels[e.type] || e.type}</span>
               </div>
               <div className="nr-nums">
-                {e.deaths != null && <span className={e.deaths >= 20 ? 'urgent' : ''}>{e.deaths ? fmt(e.deaths) + ' dead' : '—'}</span>}
+                {e.deaths != null && <span className={e.deaths >= 20 ? 'urgent' : ''}>{e.deaths ? t('n_dead', fmt(e.deaths)) : '—'}</span>}
                 <span className="srcbadge">{e.source}</span>
               </div>
             </div>

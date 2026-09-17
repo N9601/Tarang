@@ -67,7 +67,7 @@ export default function DispatchView({ user, onOpenSite }) {
               <div className="dlog-h">
                 <span className="pill" style={{ '--c': bandColor(d.band) }}>{d.band}</span>
                 <b>{d.name}</b><span className="muted">{d.district}, {d.state} · {d.hazard} · {d.audience}</span>
-                {d.auto ? <span className="sim">AUTO</span> : null}
+                {d.auto ? <span className="sim">{t('auto_tag')}</span> : null}
                 <span className="muted ac-time">{(d.created_at || '').replace('T', ' ').replace('+00:00', ' UTC')} · {d.sent_by}</span>
               </div>
               <div className="dlog-ch">
@@ -95,12 +95,12 @@ export default function DispatchView({ user, onOpenSite }) {
                 <div><label>{t('district')}</label><input value={f.district} onChange={set('district')} placeholder={t('dv_district_ph')} /></div>
               </div>
               <div className="frow">
-                <div><label>{t('dv_org')}</label><input value={f.org} onChange={set('org')} placeholder="e.g. DEOC Rudraprayag" /></div>
+                <div><label>{t('dv_org')}</label><input value={f.org} onChange={set('org')} placeholder={t('dv_org_ph')} /></div>
                 <div><label>{t('dv_kind')}</label>
                   <select value={f.kind} onChange={set('kind')}>{dir.kinds.map(k => <option key={k} value={k}>{t('kind_' + k)}</option>)}</select></div>
               </div>
               <div className="frow">
-                <div><label>{t('dv_role')}</label><input value={f.role} onChange={set('role')} placeholder="e.g. Duty officer" /></div>
+                <div><label>{t('dv_role')}</label><input value={f.role} onChange={set('role')} placeholder={t('dv_role_ph')} /></div>
                 <div><label>{t('su_name')}</label><input value={f.name} onChange={set('name')} /></div>
               </div>
               <div className="frow">
@@ -108,7 +108,7 @@ export default function DispatchView({ user, onOpenSite }) {
                 <div><label>{t('email')}</label><input value={f.email} onChange={set('email')} type="email" /></div>
               </div>
               <div className="frow">
-                <div><label>Telegram chat id</label><input value={f.telegram} onChange={set('telegram')} placeholder={t('dv_tg_ph')} /></div>
+                <div><label>{t('tg_chat')}</label><input value={f.telegram} onChange={set('telegram')} placeholder={t('dv_tg_ph')} /></div>
                 <div><label>{t('dv_notes')}</label><input value={f.notes} onChange={set('notes')} /></div>
               </div>
               {err && <p className="ferr">{err}</p>}
