@@ -52,29 +52,29 @@ export default function Signup() {
           <p className="muted">{t('su_sub')}</p>
 
           <div className="frow">
-            <div><label>{t('su_name')}</label>
-              <input value={f.name} onChange={set('name')} required placeholder={t('su_name')} /></div>
-            <div><label>{t('su_phone')}</label>
-              <input value={f.phone} onChange={set('phone')} placeholder="+91" /></div>
+            <div><label htmlFor="su-name">{t('su_name')}</label>
+              <input id="su-name" autoComplete="name" value={f.name} onChange={set('name')} required placeholder={t('su_name')} /></div>
+            <div><label htmlFor="su-phone">{t('su_phone')}</label>
+              <input id="su-phone" type="tel" autoComplete="tel" value={f.phone} onChange={set('phone')} placeholder="+91" /></div>
           </div>
-          <label>{t('email')}</label>
-          <input type="email" value={f.email} onChange={set('email')} required placeholder="name@sdma.gov.in" />
-          <label>{t('password')}</label>
-          <input type="password" value={f.password} onChange={set('password')} required minLength={8}
+          <label htmlFor="su-email">{t('email')}</label>
+          <input id="su-email" type="email" autoComplete="email" value={f.email} onChange={set('email')} required placeholder="name@sdma.gov.in" />
+          <label htmlFor="su-pw">{t('password')}</label>
+          <input id="su-pw" type="password" autoComplete="new-password" value={f.password} onChange={set('password')} required minLength={8}
             placeholder={t('su_pw_hint')} />
-          <label>{t('role')}</label>
-          <select value={f.role} onChange={set('role')}>
+          <label htmlFor="su-role">{t('role')}</label>
+          <select id="su-role" value={f.role} onChange={set('role')}>
             {roles.map(r => <option key={r} value={r}>{r}</option>)}
           </select>
-          <label>{t('su_org')}</label>
-          <input value={f.organisation} onChange={set('organisation')} placeholder={t('su_org_ph')} />
+          <label htmlFor="su-org">{t('su_org')}</label>
+          <input id="su-org" autoComplete="organization" value={f.organisation} onChange={set('organisation')} placeholder={t('su_org_ph')} />
           <div className="frow">
-            <div><label>{t('su_state')}</label>
-              <select value={f.state} onChange={set('state')}>
+            <div><label htmlFor="su-state">{t('su_state')}</label>
+              <select id="su-state" value={f.state} onChange={set('state')}>
                 {STATES.map(s => <option key={s} value={s}>{s}</option>)}
               </select></div>
-            <div><label>{t('district')}</label>
-              <input value={f.district} onChange={set('district')} placeholder={t('district')} /></div>
+            <div><label htmlFor="su-district">{t('district')}</label>
+              <input id="su-district" value={f.district} onChange={set('district')} placeholder={t('district')} /></div>
           </div>
 
           {err && <p className="ferr">{err}</p>}

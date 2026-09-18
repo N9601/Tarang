@@ -168,7 +168,7 @@ export default function Landing() {
           <div className="faq">
             {FAQ.map(([q, a], i) => (
               <div key={q} className={'faqi' + (faq === i ? ' open' : '')}>
-                <button onClick={() => setFaq(faq === i ? -1 : i)}><span>{t('ld_' + q)}</span><Icon name="chevron" size={14} /></button>
+                <button onClick={() => setFaq(faq === i ? -1 : i)} aria-expanded={faq === i}><span>{t('ld_' + q)}</span><Icon name="chevron" size={14} /></button>
                 {faq === i && <p>{t('ld_' + a)}</p>}
               </div>
             ))}

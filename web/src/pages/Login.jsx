@@ -56,12 +56,12 @@ export default function Login() {
           <h3>{t('login_h')}</h3>
           <p className="muted">{t('login_sub')}</p>
 
-          <label>{t('email')}</label>
-          <input type="email" value={email} placeholder="name@sdma.gov.in" required
+          <label htmlFor="login-email">{t('email')}</label>
+          <input id="login-email" type="email" autoComplete="email" value={email} placeholder="name@sdma.gov.in" required
             onChange={e => setEmail(e.target.value)} />
 
-          <label>{t('password')}</label>
-          <input type="password" value={pw} placeholder="••••••••" required
+          <label htmlFor="login-pw">{t('password')}</label>
+          <input id="login-pw" type="password" autoComplete="current-password" value={pw} placeholder="••••••••" required
             onChange={e => setPw(e.target.value)} />
 
           {err && <p className="ferr">{err}</p>}

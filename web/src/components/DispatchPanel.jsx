@@ -44,16 +44,22 @@ export default function DispatchPanel({ target, onClose, onSent }) {
     setBusy(false)
   }
 
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   const m = pre?.messages
   const r = pre?.responders
   return (
     <div className="modal-back" onClick={onClose}>
-      <div className="modal wide" onClick={e => e.stopPropagation()}>
+      <div className="modal wide" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="dp-title">
         <div className="modal-h">
           <Icon name="send" size={18} />
-          <h3>{t('dp_h')} · {target.name}</h3>
+          <h3 id="dp-title">{t('dp_h')} · {target.name}</h3>
           <span className="pill" style={{ '--c': bandColor(band) }}>{band}</span>
-          <button className="x" onClick={onClose}>×</button>
+          <button className="x" onClick={onClose} aria-label={t('dp_close')}>×</button>
         </div>
         <p className="muted">{t('dp_p')}</p>
         {err && <p className="ferr">{err}</p>}

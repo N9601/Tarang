@@ -41,16 +41,16 @@ export default function CoverageModal({ user, onDone }) {
 
   return (
     <div className="modal-back">
-      <form className="modal" onSubmit={save}>
-        <div className="modal-h"><Icon name="map" size={18} /><h3>{t('cv_h')}</h3></div>
+      <form className="modal" onSubmit={save} role="dialog" aria-modal="true" aria-labelledby="cv-title">
+        <div className="modal-h"><Icon name="map" size={18} /><h3 id="cv-title">{t('cv_h')}</h3></div>
         <p className="muted">{t('cv_p')}</p>
-        <label>{t('su_state')}</label>
-        <select value={state} onChange={e => setState(e.target.value)}>
+        <label htmlFor="cv-state">{t('su_state')}</label>
+        <select id="cv-state" value={state} onChange={e => setState(e.target.value)}>
           <option value="">{t('cv_pick')}</option>
           {STATES.map(s => <option key={s} value={s}>{s}</option>)}
         </select>
-        <label>{t('district')}</label>
-        <input value={district} onChange={e => setDistrict(e.target.value)} placeholder={t('cv_district_ph')} />
+        <label htmlFor="cv-district">{t('district')}</label>
+        <input id="cv-district" value={district} onChange={e => setDistrict(e.target.value)} placeholder={t('cv_district_ph')} />
         <div className="modal-loc">
           <button type="button" className="btn-ghost sm" onClick={useLocation}><Icon name="globe" size={13} /> {t('cv_use_loc')}</button>
           <span className="muted">{locMsg}</span>

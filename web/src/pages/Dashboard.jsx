@@ -89,7 +89,7 @@ export default function Dashboard() {
 
       <div className="main-col">
         <header className="topbar">
-          <button className="iconbtn menu" onClick={() => setOpen(!open)} aria-label="menu"><Icon name="menu" /></button>
+          <button className="iconbtn menu" onClick={() => setOpen(!open)} aria-label="menu" aria-expanded={open}><Icon name="menu" /></button>
           <h2>{title}</h2>
           {status && <span className="topstat muted">
             <b style={{ color: 'var(--red)' }}>{status.summary.red}</b> RED · <b style={{ color: 'var(--orange)' }}>{status.summary.orange}</b> ORANGE · {status.summary.sites} {t('nat_sites')}
@@ -140,13 +140,13 @@ export default function Dashboard() {
 
       {user && !user.coverage_set && <CoverageModal user={user} onDone={(u) => updateUser(u)} />}
 
-      <div className="toasts">
+      <div className="toasts" role="status" aria-live="polite">
         {feed.toasts.map(a => (
           <div key={a.id} className={'toast' + (a.note ? ' note' : '')} style={{ '--c': bandColor(a.band) }}>
             <div className="toast-h">
               <span className="pill" style={{ '--c': bandColor(a.band) }}>{a.note ? t('nt_dispatch') : a.band}</span>
               <b>{a.name}</b>
-              <button className="x" onClick={() => feed.dismiss(a.id)}>×</button>
+              <button className="x" onClick={() => feed.dismiss(a.id)} aria-label={t('dp_close')}>×</button>
             </div>
             <p>{a.text}</p>
             <div className="toast-a">
