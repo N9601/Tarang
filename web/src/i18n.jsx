@@ -1,7 +1,7 @@
 // Lightweight language layer (English / Hindi / Telugu), the way government portals do
 // it: a toggle in the top strip, choice remembered. t(key) falls back to
 // English for anything untranslated, so partial coverage never breaks the UI.
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 
 const STR = {
   en: {
@@ -832,6 +832,7 @@ export function LangProvider({ children }) {
   const [lang, setLang] = useState(() => {
     try { return localStorage.getItem('tarang_lang') || 'en' } catch { return 'en' }
   })
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
   const ORDER = ['en', 'hi', 'te']
   const NAME = { en: 'English', hi: 'हिंदी', te: 'తెలుగు' }
   const nextLang = ORDER[(ORDER.indexOf(lang) + 1) % ORDER.length]
