@@ -131,7 +131,7 @@ def contacts_delete(cid):
 
 @app.route("/api/notifications")
 def notifications():
-    return jsonify(svc.notifications(_user(), request.args.get("after", 0)))
+    return jsonify(svc.notifications(_user(), request.args.get("after", 0, type=int)))
 
 
 @app.route("/api/notifications/<int:nid>/read", methods=["POST"])
@@ -203,8 +203,8 @@ def public_summary():
 
 @app.route("/api/alerts")
 def alerts():
-    return jsonify(svc.alerts(request.args.get("after", 0),
-                              request.args.get("limit", 100)))
+    return jsonify(svc.alerts(request.args.get("after", 0, type=int),
+                              request.args.get("limit", 100, type=int)))
 
 
 @app.route("/api/alerts/<int:aid>/ack", methods=["POST"])
