@@ -30,10 +30,12 @@ print("Tarang: ready.")
 
 # ---- accounts + session guard -------------------------------------------
 def _token():
+    # header only: a token in the query string would end up in access logs,
+    # browser history and Referer headers
     h = request.headers.get("Authorization", "")
     if h.startswith("Bearer "):
         return h[7:].strip()
-    return request.args.get("token") or None
+    return None
 
 
 def _user():
