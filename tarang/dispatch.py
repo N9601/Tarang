@@ -9,7 +9,7 @@ Responders (officials, control rooms, NDRF, registered team members):
   * SMS                      real when TARANG_SMS_URL/KEY point at a gateway
   * Telegram                 real when TARANG_TELEGRAM_BOT_TOKEN is set
 Public (people in the danger area):
-  * public advisory board    always real (the /advisories page, EN + HI)
+  * public advisory board    always real (the /advisories page, EN + HI + TE)
   * community Telegram       real when TARANG_TELEGRAM_CHANNEL is set
   * cell broadcast (SACHET)  simulated: the CAP message is produced; the
                              national gateway is the production integration
@@ -43,7 +43,7 @@ TG_CHANNEL = os.environ.get("TARANG_TELEGRAM_CHANNEL", "")
 HAZ_LABEL = {"flood": "flash flood", "landslide": "landslide", "glof": "lake outburst flood",
              "flood and landslide": "flood and landslide"}
 
-# Safety instructions, by hazard, in both languages.
+# Safety instructions, by hazard, in English, Hindi and Telugu.
 SAFETY = {
     "flood": {
         "en": ["Move immediately to higher ground away from the river and drains.",
@@ -370,8 +370,9 @@ def send(site, audience, channels, sent_by, auto=False):
         if "advisory" in channels:
             results["advisory"] = _post_advisory(site, msgs, sent_by)
         if "community" in channels:
-            text = msgs["headline_en"] + "\n" + "\n".join("• " + s for s in msgs["steps_en"]) + "\n\n" + \
-                msgs["headline_hi"] + "\n" + "\n".join("• " + s for s in msgs["steps_hi"])
+            text = "\n\n".join(
+                msgs["headline_" + lg] + "\n" + "\n".join("• " + s for s in msgs["steps_" + lg])
+                for lg in ("en", "hi", "te"))
             results["community"] = _send_telegram([TG_CHANNEL], text) if TG_CHANNEL else {"status": "not configured", "count": 0}
         if "cellbroadcast" in channels:
             results["cellbroadcast"] = {"status": "simulated (CAP ready for NDMA SACHET)", "count": int((site.get("pop") or 0) * 0.85), "simulated": True}
