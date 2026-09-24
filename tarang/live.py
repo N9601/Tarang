@@ -213,7 +213,7 @@ def run_imerg_live(eng, hours_back=8.0, speed=1.0):
 
         m = eng.dom.meta
         bbox = (m["lat_bottom"], m["lat_top"], m["lon_left"], m["lon_right"])
-        now = dtmod.datetime.utcnow()
+        now = dtmod.datetime.now(dtmod.timezone.utc).replace(tzinfo=None)   # naive UTC
         # Early latency is ~4 h; align the window end to the last half hour
         end = (now - dtmod.timedelta(hours=4)).replace(
             minute=0 if now.minute < 30 else 30, second=0, microsecond=0)
