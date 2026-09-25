@@ -17,7 +17,6 @@ MySQL path needs `pip install pymysql`.
 import os
 import sqlite3
 import threading
-import time
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))

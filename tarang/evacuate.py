@@ -18,8 +18,6 @@ at display time.
 import heapq
 import math
 
-import numpy as np
-
 # What counts as safe: this much higher than the settlement's valley floor,
 # on a slope no steeper than this. 25 m of climb clears even the 2013 stage
 # with margin; 30 degrees keeps people off landslide-prone faces.

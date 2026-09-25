@@ -12,7 +12,6 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, HRFlowable,
-    KeepTogether,
 )
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -28,8 +28,6 @@ cube; the live fetch needs your login and a network connection, so you run it.
 """
 import argparse
 import datetime as dt
-import io
-import os
 
 import numpy as np
 

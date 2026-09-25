@@ -62,7 +62,7 @@ def ensure_pickle():
 def pick_database():
     """Auto-detect storage: honour TARANG_DB, else try local MySQL, else SQLite."""
     if os.environ.get("TARANG_DB"):
-        print(f"  storage: from TARANG_DB (yours)")
+        print("  storage: from TARANG_DB (yours)")
         return
     # try to start the service quietly (works when running as root in WSL)
     try:

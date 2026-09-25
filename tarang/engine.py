@@ -14,11 +14,8 @@ The heavy terrain work happens once at construction and is cached to disk, so a
 run is sub-second: that is the property that matters when new rainfall or sensor
 data lands and a fresh warning is needed immediately.
 """
-import os
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from typing import Optional
-
-import numpy as np
 
 import predict
 import routing
@@ -119,7 +116,6 @@ class Engine:
 
 # --------------------------------------------------------------------------
 if __name__ == "__main__":
-    import json
     eng = Engine()
     print(f"loaded {len(eng.settlements)} settlements on {eng.dom.dem.shape} DEM")
     res = eng.run(Scenario(total_mm=110, centre="Kedarnath", soil_moisture=0.6))

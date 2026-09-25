@@ -46,7 +46,7 @@ def init_db():
             store.run(f"ALTER TABLE users ADD COLUMN {col} {typ}")
         except Exception:
             pass
-    store.run(f"""CREATE TABLE IF NOT EXISTS sessions (
+    store.run("""CREATE TABLE IF NOT EXISTS sessions (
         token VARCHAR(64) PRIMARY KEY,
         user_id INTEGER,
         created_at VARCHAR(40)
