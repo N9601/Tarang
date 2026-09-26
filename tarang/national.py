@@ -201,22 +201,24 @@ def assess(site, wx, quakes=(), now=None, drill=None):
 
     # ---- landslide (slope-prone sites only)
     lband, lscore, lratio, notes = "GREEN", 0.0, 0.0, []
+    ls_mult = 1.0              # antecedent rain, soil, history, slope, earthquake
     if site.get("ls"):
         ratio = 0.0
         for D in DURATIONS:
             ratio = max(ratio, _rolling_max(precip, D, idx - 1, idx + 24) / caine_mm(D))
         if rain_72h > 100:
-            ratio *= 1.15
+            ls_mult *= 1.15
             notes.append("72 h antecedent rain above 100 mm")
-        ratio *= soil_f * hist_f
+        ls_mult *= soil_f * hist_f
         slope = site.get("slope", 20)
-        ratio *= 1.15 if slope >= 30 else (1.05 if slope >= 25 else (0.8 if slope < 15 else 1.0))
+        ls_mult *= 1.15 if slope >= 30 else (1.05 if slope >= 25 else (0.8 if slope < 15 else 1.0))
         for (qlat, qlon, mag, place, _t) in quakes:
             d = _haversine_km(site["lat"], site["lon"], qlat, qlon)
             if d <= 150:
-                ratio *= 1.3
+                ls_mult *= 1.3
                 notes.append(f"M{mag:.1f} earthquake {d:.0f} km away in the last 72 h ({place})")
                 break
+        ratio *= ls_mult
         lratio = ratio
         if ratio >= 1.5:
             lband = "RED"
@@ -234,23 +236,19 @@ def assess(site, wx, quakes=(), now=None, drill=None):
         hazards.append("landslide")
     score = max(fscore, lscore)
 
-    # ---- time to act: first future hour at which ORANGE is crossed
-    tta = None
-    if RANK[band] >= 2:
-        tta = 0
-    else:
-        for h in range(1, min(48, len(precip) - idx)):
-            end = idx + h
-            r = sum(precip[max(0, end - 24):end]) * soil_f * hist_f / f
-            hit = r >= IMD_VERY_HEAVY
-            if not hit and site.get("ls"):
-                for D in DURATIONS:
-                    if sum(precip[max(0, end - D):end]) / caine_mm(D) * soil_f * hist_f >= 1.0:
-                        hit = True
-                        break
-            if hit:
-                tta = h
-                break
+    # ---- time to act: hours from now until the site first crosses into ORANGE,
+    # judged with the same factors as the bands above. Zero means the rain that
+    # has already fallen is past the threshold; a crossing that is only
+    # forecast reports the hours until it arrives, not "now".
+    def crosses(end):
+        if sum(precip[max(0, end - 24):end]) * soil_f * hist_f / f >= IMD_VERY_HEAVY:
+            return True
+        return bool(site.get("ls")) and any(
+            sum(precip[max(0, end - D):end]) / caine_mm(D) * ls_mult >= 1.0
+            for D in DURATIONS)
+
+    tta = next((h for h in range(0, min(48, len(precip) - idx + 1)) if crosses(idx + h)),
+               None)
 
     if soil_f > 1:
         notes.append("soil already saturated")
