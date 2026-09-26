@@ -16,7 +16,8 @@ import store
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SEED_PATH = os.path.join(HERE, "..", "data", "contacts.json")
-SEED = json.load(open(SEED_PATH, encoding="utf-8"))
+with open(SEED_PATH, encoding="utf-8") as _f:
+    SEED = json.load(_f)
 
 KINDS = ["authority", "control_room", "police", "response", "medical", "helpline", "community", "other"]
 

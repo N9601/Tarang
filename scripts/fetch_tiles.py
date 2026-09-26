@@ -19,7 +19,8 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TILES = os.path.join(ROOT, "data", "tiles")
-META = json.load(open(os.path.join(ROOT, "data", "mandakini_meta.json")))
+with open(os.path.join(ROOT, "data", "mandakini_meta.json"), encoding="utf-8") as _f:
+    META = json.load(_f)
 
 LAYERS = {
     "sat": ("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857"

@@ -65,8 +65,10 @@ def _in_india_box(lat, lon):
 class Records:
     def __init__(self):
         self.lock = threading.Lock()
-        self.sites = json.load(open(SITES_PATH, encoding="utf-8"))["sites"]
-        self.seed = json.load(open(SEED_PATH, encoding="utf-8"))["events"]
+        with open(SITES_PATH, encoding="utf-8") as f:
+            self.sites = json.load(f)["sites"]
+        with open(SEED_PATH, encoding="utf-8") as f:
+            self.seed = json.load(f)["events"]
         self.live = []                     # events from feeds (raw, normalised)
         self.updated = None
         self.status = "seed only"
@@ -159,7 +161,8 @@ class Records:
 
     def _load_cache(self):
         try:
-            c = json.load(open(CACHE_PATH, encoding="utf-8"))
+            with open(CACHE_PATH, encoding="utf-8") as f:
+                c = json.load(f)
             self.live = c.get("live", [])
             self.updated = c.get("updated")
             self.status = "cached"
@@ -168,8 +171,8 @@ class Records:
 
     def _save_cache(self):
         try:
-            json.dump({"live": self.live, "updated": self.updated},
-                      open(CACHE_PATH, "w", encoding="utf-8"))
+            with open(CACHE_PATH, "w", encoding="utf-8") as f:
+                json.dump({"live": self.live, "updated": self.updated}, f)
         except Exception:
             pass
 

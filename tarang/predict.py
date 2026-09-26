@@ -36,7 +36,8 @@ class Domain:
 
     def __init__(self, name="mandakini", rebuild=False):
         self.dem = np.load(os.path.join(DATA, name + "_dem.npy")).astype(np.float64)
-        self.meta = json.load(open(os.path.join(DATA, name + "_meta.json")))
+        with open(os.path.join(DATA, name + "_meta.json"), encoding="utf-8") as f:
+            self.meta = json.load(f)
         self.mpp = self.meta["m_per_px"]
         self.cell_km2 = (self.mpp ** 2) / 1e6
 
@@ -61,7 +62,8 @@ class Domain:
         lulc_path = os.path.join(DATA, name + "_lulc.json")
         if os.path.exists(lulc_path):
             try:
-                lu = json.load(open(lulc_path))
+                with open(lulc_path, encoding="utf-8") as f:
+                    lu = json.load(f)
                 target = hyd.lulc_mean_cn(lu.get("fractions", {}))
                 if target is not None:
                     self.cn_base = np.clip(
@@ -221,6 +223,8 @@ def catchment_storm(dom, s, field, shape):
 def load_settlements(dom, path=None):
     path = path or os.path.join(DATA, "settlements.json")
     out = []
-    for v in json.load(open(path)):
+    with open(path, encoding="utf-8") as f:
+        rows = json.load(f)
+    for v in rows:
         out.append(Settlement(dom, v["name"], v["lat"], v["lon"], v.get("population", 0)))
     return out
