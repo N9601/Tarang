@@ -158,20 +158,24 @@ def run(sql, params=(), fetch=None):
     """Execute one statement. fetch: None (returns lastrowid), 'one', 'all'."""
     with _lock:
         conn, ph = _connect()
-        if ph != "?":
-            sql = sql.replace("?", ph)
-        cur = conn.cursor()
-        cur.execute(sql, tuple(params))
-        if fetch == "one":
-            r = cur.fetchone()
-            out = dict(r) if r else None
-        elif fetch == "all":
-            out = [dict(r) for r in cur.fetchall()]
-        else:
-            out = cur.lastrowid
-        conn.commit()
-        conn.close()
-        return out
+        # close even when the statement fails: the ALTER TABLE probes in the
+        # init_db functions fail by design once the schema is up to date
+        try:
+            if ph != "?":
+                sql = sql.replace("?", ph)
+            cur = conn.cursor()
+            cur.execute(sql, tuple(params))
+            if fetch == "one":
+                r = cur.fetchone()
+                out = dict(r) if r else None
+            elif fetch == "all":
+                out = [dict(r) for r in cur.fetchall()]
+            else:
+                out = cur.lastrowid
+            conn.commit()
+            return out
+        finally:
+            conn.close()
 
 
 def init_national():
