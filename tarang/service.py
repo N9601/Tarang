@@ -348,6 +348,9 @@ def alert_ack(alert_id, who):
 
 
 # ---- emergency dispatch, responder directory, notifications, advisories ----
+DISPATCH_BANDS = ("YELLOW", "ORANGE", "RED")
+
+
 def _site_for_dispatch(p):
     """Resolve the target: a monitored site id, or an ad-hoc place (lat/lon)."""
     sid = p.get("site_id")
@@ -366,7 +369,7 @@ def dispatch_send(p, user):
     site = _site_for_dispatch(p or {})
     if site is None:
         return None
-    if p.get("band"):
+    if p.get("band") in DISPATCH_BANDS:   # only the bands the panel offers
         site["band"] = p["band"]
     audience = [a for a in (p.get("audience") or ["responders"]) if a in ("responders", "public")]
     channels = p.get("channels") or ["inapp", "email", "sms", "telegram", "advisory", "cellbroadcast"]
@@ -377,7 +380,7 @@ def dispatch_preview(p):
     site = _site_for_dispatch(p or {})
     if site is None:
         return None
-    if p.get("band"):
+    if p.get("band") in DISPATCH_BANDS:   # only the bands the panel offers
         site["band"] = p["band"]
     r = cmod.responders_for(site.get("state", ""), site.get("district"))
     return {"messages": dispmod.build_messages(site, "operator"),
