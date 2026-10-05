@@ -14,7 +14,7 @@ function ttaText(t, h) {
   return t('nat_hours', h)
 }
 
-export default function NationalView({ user, selected, onSelect, onOpenValley }) {
+export default function NationalView({ user, selected, onSelect, onOpenValley, place }) {
   const { t } = useLang()
   const [snap, setSnap] = useState(null)
   const [err, setErr] = useState('')
@@ -37,17 +37,17 @@ export default function NationalView({ user, selected, onSelect, onOpenValley })
   useEffect(() => {
     if (showRec && !records) api.records().then(d => setRecords(d.events)).catch(() => {})
   }, [showRec])
-  // "watch here" from the records page: assess that exact spot
+  // "assess this place now" from the records page: assess that exact spot
   useEffect(() => {
-    const h = async (e) => {
-      const { lat, lon, name } = e.detail
-      setBusy(true)
-      try { const d = await api.locateAt(lat, lon); setAdhoc({ ...d, name: name || d.name }); onSelect(null) } catch (ex) { setErr(ex.message) }
-      setBusy(false)
-    }
-    window.addEventListener('tarang:locate', h)
-    return () => window.removeEventListener('tarang:locate', h)
-  }, [])
+    if (!place) return
+    let alive = true
+    setBusy(true)
+    api.locateAt(place.lat, place.lon)
+      .then(d => { if (alive) { setAdhoc({ ...d, name: place.name || d.name }); onSelect(null) } })
+      .catch(ex => { if (alive) setErr(ex.message) })
+      .finally(() => { if (alive) setBusy(false) })
+    return () => { alive = false }
+  }, [place])
 
   // detail for the selected site
   useEffect(() => {

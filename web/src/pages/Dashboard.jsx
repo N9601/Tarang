@@ -43,6 +43,7 @@ export default function Dashboard() {
   const [tab, setTab] = useState(() => { try { return localStorage.getItem('tarang_tab') || 'overview' } catch { return 'overview' } })
   const [vtab, setVtab] = useState('forecast')
   const [site, setSite] = useState(null)
+  const [place, setPlace] = useState(null)        // a records-page spot to assess
   const [domain, setDomain] = useState(null)
   const [settlements, setSettlements] = useState([])
   const [err, setErr] = useState(null)
@@ -60,9 +61,11 @@ export default function Dashboard() {
   }, [])
   useEffect(() => { try { localStorage.setItem('tarang_tab', tab) } catch {} }, [tab])
 
-  const go = (k) => { setTab(k); setOpen(false); window.scrollTo(0, 0) }
+  const go = (k) => { setTab(k); setOpen(false); setPlace(null); window.scrollTo(0, 0) }
   const openSite = (id) => { setSite(id); go('national') }
-  const openRecordPlace = (rec) => { setSite(null); go('national'); window.dispatchEvent(new CustomEvent('tarang:locate', { detail: { lat: rec.lat, lon: rec.lon, name: rec.title } })) }
+  // handed down as a prop: a window event fired here would arrive before the
+  // national view has mounted and subscribed, and be lost
+  const openRecordPlace = (rec) => { setSite(null); go('national'); setPlace({ lat: rec.lat, lon: rec.lon, name: rec.title }) }
   const title = t(NAV.find(n => n[0] === tab)?.[1] || 'nav_overview')
 
   return (
@@ -117,7 +120,7 @@ export default function Dashboard() {
         )}
 
         {tab === 'overview' && <OverviewView user={user} feed={feed} go={go} onOpenSite={openSite} />}
-        {tab === 'national' && <NationalView user={user} selected={site} onSelect={setSite}
+        {tab === 'national' && <NationalView user={user} selected={site} onSelect={setSite} place={place}
           onOpenValley={() => { go('valley'); setVtab('forecast') }} />}
         {tab === 'alerts' && <AlertsView feed={feed} user={user} onOpenSite={openSite} />}
         {tab === 'records' && <RecordsView onOpenSite={openRecordPlace} />}
