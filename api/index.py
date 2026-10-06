@@ -1,13 +1,14 @@
 """
 Vercel Python serverless entry point.
 
-One function handles every /api/* route (a vercel.json rewrite sends them all
-here). It is deliberately framework-free - a stdlib BaseHTTPRequestHandler over
-numpy - so the deployed bundle is just numpy plus the engine, well under
-Vercel's size limit.
+A vercel.json rewrite sends every /api/* request here, but only the valley-model
+routes are implemented (settlements, run, glof, hindcast, cap); everything else
+answers 404. Accounts, the national watch, alerts and dispatch need the Flask
+server in app/server.py (see DEPLOY.md). The handler itself is a stdlib
+BaseHTTPRequestHandler, no web framework.
 
-All the real logic lives in tarang/service.py, which both this function and the
-local server call, so the two deploys never diverge. The engine loads from the
+The logic lives in tarang/service.py, which both this function and the local
+server call, so the shared routes never diverge. The engine loads from the
 precomputed pickle on the first request of a cold start (~0.6 s) and stays warm
 after.
 """
