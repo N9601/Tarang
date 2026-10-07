@@ -51,7 +51,7 @@ vercel                     # log in, link the project, first deploy (preview)
 vercel --prod              # promote to production
 ```
 
-Vercel reads `vercel.json`: it builds the frontend (`cd web && npm install &&
+Vercel reads `vercel.json`: it builds the frontend (`cd web && npm ci &&
 npm run build`), serves `web/dist`, and deploys `api/index.py` as a Python
 function with `tarang/` and the pickle bundled in.
 
