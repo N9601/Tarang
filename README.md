@@ -160,3 +160,7 @@ streams the latest IMERG Early window the same way.
   permissions. A deployment would sit behind government single sign-on.
 - The Vercel serverless function covers the valley model only; accounts, the
   national watch and dispatch need the always-on server (see `DEPLOY.md`).
+
+---
+
+Repo maintained by [G Nandakishore Reddy](https://www.nandakishore.dev) · more projects at [nandakishore.dev](https://www.nandakishore.dev)
